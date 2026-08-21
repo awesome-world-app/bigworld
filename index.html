@@ -2,7 +2,11 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#9fc7d6">
 <title>Walker 3D — заготовка</title>
 <style>
   :root{
@@ -24,6 +28,14 @@
   #stats{position:absolute;right:18px;top:16px;font-size:11px;opacity:.55;
     letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 
+  #fs{position:absolute;right:16px;top:40px;width:40px;height:40px;border-radius:11px;
+    border:1px solid rgba(242,237,226,.3);background:rgba(13,27,30,.32);color:var(--paper);
+    font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .15s}
+  #fs:hover{background:rgba(13,27,30,.55)}
+  #fs:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
+  #fs[hidden]{display:none}
+
   /* мобільні контроли */
   #stick{position:absolute;left:26px;bottom:26px;width:126px;height:126px;border-radius:50%;
     border:1px solid rgba(242,237,226,.28);background:rgba(13,27,30,.25);display:none;touch-action:none}
@@ -40,9 +52,10 @@
 <div id="app">
   <div class="hud">
     <div><b>WASD</b> рух · <b>Shift</b> біг · <b>Space</b> стрибок</div>
-    <div><b>Тягни мишею</b> — камера · <b>колесо</b> — зум</div>
+    <div><b>Тягни мишею</b> — камера · <b>колесо</b> — зум · <b>T</b> — джойстик · <b>F</b> — весь екран</div>
   </div>
   <div id="stats">—</div>
+  <button id="fs" title="На весь екран (F)" aria-label="На весь екран">⛶</button>
   <div id="stick"><div id="knob"></div></div>
   <div id="jump">JUMP</div>
 </div>
@@ -138,7 +151,7 @@ scene.add(sun, sun.target);
 // вода
 const water = new THREE.Mesh(
   new THREE.PlaneGeometry(1400, 1400),
-  new THREE.MeshLambertMaterial({ color: 0x2f6f86, transparent: true, opacity: 0.72 })
+  new THREE.MeshLambertMaterial({ color: 0x2f6f86, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
 );
 water.rotation.x = -Math.PI / 2;
 water.position.y = CFG.waterLevel;
@@ -151,9 +164,9 @@ const buildQueue = [];
 const treeTrunkGeo = new THREE.CylinderGeometry(0.22, 0.32, 2.4, 5);
 const treeCrownGeo = new THREE.ConeGeometry(1.6, 4.2, 6);
 const rockGeo      = new THREE.DodecahedronGeometry(1, 0);
-const matTrunk = new THREE.MeshLambertMaterial({ color: 0x5a4632, flatShading: true });
-const matCrown = new THREE.MeshLambertMaterial({ color: 0x3f7a45, flatShading: true });
-const matRock  = new THREE.MeshLambertMaterial({ color: 0x8a8378, flatShading: true });
+const matTrunk = new THREE.MeshPhongMaterial({ color: 0x5a4632, shininess: 0, flatShading: true });
+const matCrown = new THREE.MeshPhongMaterial({ color: 0x3f7a45, shininess: 0, flatShading: true });
+const matRock  = new THREE.MeshPhongMaterial({ color: 0x8a8378, shininess: 0, flatShading: true });
 
 function colorAt(y, slope, out){
   if (y < 1.2)       out.setHex(0xd8c9a0);        // пісок
@@ -186,8 +199,8 @@ function buildChunk(cx, cz){
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-  const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({
-    vertexColors: true, flatShading: true
+  const ground = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({
+    vertexColors: true, shininess: 0, flatShading: true
   }));
   ground.receiveShadow = true;
   ground.castShadow = true;
@@ -299,13 +312,39 @@ const P = {
   grounded: false,
   phase: 0
 };
-P.pos.y = terrainHeight(0, 0);
+// шукаємо стартову точку вище рівня води
+(function spawn(){
+  for (let r = 0; r < 600; r += 12){
+    for (let a = 0; a < 8; a++){
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      const h = terrainHeight(x, z);
+      if (h > 2 && h < 25){ P.pos.set(x, h, z); return; }
+    }
+  }
+  P.pos.y = terrainHeight(0, 0);
+})();
 
 // ---------- 5. КЕРУВАННЯ ----------
+// повний екран
+const appEl = document.getElementById('app'), fsBtn = document.getElementById('fs');
+const canFS = !!(appEl.requestFullscreen || appEl.webkitRequestFullscreen);
+if (!canFS) fsBtn.hidden = true;   // iPhone Safari не має Fullscreen API
+function isFS(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+function toggleFS(){
+  if (!canFS) return;
+  if (isFS()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else        (appEl.requestFullscreen || appEl.webkitRequestFullscreen).call(appEl);
+}
+fsBtn.addEventListener('click', toggleFS);
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange'])
+  document.addEventListener(ev, () => fsBtn.textContent = isFS() ? '✕' : '⛶');
+
 const keys = {};
 addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'Space') e.preventDefault();
+  if (e.code === 'KeyT') document.body.classList.toggle('touch');
+  if (e.code === 'KeyF') toggleFS();
 });
 addEventListener('keyup', e => keys[e.code] = false);
 
@@ -329,31 +368,36 @@ el.addEventListener('wheel', e => {
 
 // тач: ліва половина — камера, віртуальний джойстик, кнопка стрибка
 const touchInput = { x: 0, y: 0, jump: false };
-if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 || 'ontouchstart' in window
+    || location.search.includes('touch'))
+  document.body.classList.add('touch');
 
 const stick = document.getElementById('stick'), knob = document.getElementById('knob');
 let stickId = null;
-function stickMove(t){
+function stickMove(p){
   const r = stick.getBoundingClientRect();
-  let dx = t.clientX - (r.left + r.width / 2);
-  let dy = t.clientY - (r.top + r.height / 2);
+  let dx = p.clientX - (r.left + r.width / 2);
+  let dy = p.clientY - (r.top + r.height / 2);
   const max = r.width / 2 - 12, len = Math.hypot(dx, dy) || 1;
   if (len > max){ dx *= max / len; dy *= max / len; }
   knob.style.transform = `translate(${dx}px,${dy}px)`;
   touchInput.x = dx / max; touchInput.y = dy / max;
 }
-stick.addEventListener('touchstart', e => { stickId = e.changedTouches[0].identifier; stickMove(e.changedTouches[0]); e.preventDefault(); });
-stick.addEventListener('touchmove',  e => {
-  for (const t of e.changedTouches) if (t.identifier === stickId) stickMove(t);
-  e.preventDefault();
+stick.addEventListener('pointerdown', e => {
+  stickId = e.pointerId; stick.setPointerCapture(e.pointerId); stickMove(e); e.preventDefault();
 });
-stick.addEventListener('touchend', e => {
+stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) stickMove(e); });
+function stickEnd(e){
+  if (e.pointerId !== stickId) return;
   stickId = null; touchInput.x = touchInput.y = 0;
   knob.style.transform = 'translate(0,0)';
-});
+}
+stick.addEventListener('pointerup', stickEnd);
+stick.addEventListener('pointercancel', stickEnd);
+
 const jumpBtn = document.getElementById('jump');
-jumpBtn.addEventListener('touchstart', e => { touchInput.jump = true; e.preventDefault(); });
-jumpBtn.addEventListener('touchend',   e => { touchInput.jump = false; });
+jumpBtn.addEventListener('pointerdown', e => { touchInput.jump = true; e.preventDefault(); });
+addEventListener('pointerup',   () => touchInput.jump = false);
 
 el.addEventListener('touchstart', e => { const t = e.changedTouches[0]; lastX = t.clientX; lastY = t.clientY; });
 el.addEventListener('touchmove', e => {
@@ -395,7 +439,7 @@ function tick(){
   const moving = move.lengthSq() > 0.01;
   if (moving) move.normalize();
 
-  const running = keys.ShiftLeft || keys.ShiftRight;
+  const running = keys.ShiftLeft || keys.ShiftRight || Math.hypot(touchInput.x, touchInput.y) > 0.85;
   let speed = running ? CFG.runSpeed : CFG.walkSpeed;
   if (P.pos.y < CFG.waterLevel) speed *= 0.5;   // у воді повільніше
 
