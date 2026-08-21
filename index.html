@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#9fc7d6">
-<title>Walker 3D — заготовка</title>
+<title>Не такий страшний — квест</title>
 <style>
   :root{
     --ink:#0d1b1e;
@@ -22,13 +22,13 @@
   canvas{display:block;touch-action:none}
 
   .hud{position:absolute;left:18px;top:16px;font-size:11px;line-height:1.7;
-    letter-spacing:.06em;text-transform:uppercase;opacity:.72;pointer-events:none;
+    letter-spacing:.06em;text-transform:uppercase;opacity:.6;pointer-events:none;
     text-shadow:0 1px 2px rgba(0,0,0,.6)}
   .hud b{color:var(--moss);font-weight:600}
-  #stats{position:absolute;right:18px;top:16px;font-size:11px;opacity:.55;
+  #stats{position:absolute;right:66px;top:18px;font-size:11px;opacity:.5;
     letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 
-  #fs{position:absolute;right:16px;top:40px;width:40px;height:40px;border-radius:11px;
+  #fs{position:absolute;right:16px;top:12px;width:40px;height:40px;border-radius:11px;
     border:1px solid rgba(242,237,226,.3);background:rgba(13,27,30,.32);color:var(--paper);
     font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
     -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .15s}
@@ -36,50 +36,119 @@
   #fs:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
   #fs[hidden]{display:none}
 
-  /* мобільні контроли */
+  /* ---- квестовий журнал + компас ---- */
+  #quest{position:absolute;left:50%;top:62px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;
+    background:rgba(13,27,30,.42);border:1px solid rgba(242,237,226,.16);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    max-width:min(560px,90vw);pointer-events:none;opacity:0;transition:opacity .4s}
+  #quest.on{opacity:1}
+  #qtext{font-size:12.5px;line-height:1.45;letter-spacing:.01em}
+  #qtext small{display:block;opacity:.6;font-size:11px;margin-top:3px}
+  #compass{flex:0 0 54px;width:54px;height:54px;border-radius:50%;
+    background:rgba(13,27,30,.35);border:1px solid rgba(242,237,226,.28);
+    position:relative;display:grid;place-items:center}
+  /* риска зверху = напрямок, куди дивиться камера */
+  #compass::before{content:'';position:absolute;top:3px;left:50%;width:2px;height:6px;
+    margin-left:-1px;border-radius:1px;background:rgba(242,237,226,.5)}
+  #needle{width:40px;height:40px;transition:transform .1s linear;
+    filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+  #needle path{fill:var(--moss);stroke:rgba(13,27,30,.6);stroke-width:1.6;stroke-linejoin:round}
+  #needle.near path{fill:#ffd66b}
+  #needle.near{animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{50%{filter:drop-shadow(0 0 7px rgba(255,214,107,.85))}}
+  #dist{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);
+    font-size:10px;opacity:.7;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+
+  /* ---- діалог ---- */
+  #dlg{position:absolute;left:50%;bottom:0;transform:translate(-50%,110%);
+    width:min(620px,92vw);margin-bottom:26px;padding:20px 22px;border-radius:18px;
+    background:rgba(13,27,30,.82);border:1px solid rgba(242,237,226,.18);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    transition:transform .32s cubic-bezier(.2,.8,.3,1)}
+  #dlg.on{transform:translate(-50%,0)}
+  #who{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--clay);margin-bottom:8px}
+  #say{font-size:14.5px;line-height:1.6}
+  #next{margin-top:16px;padding:9px 18px;border-radius:10px;cursor:pointer;
+    border:1px solid rgba(242,237,226,.3);background:rgba(242,237,226,.08);
+    color:var(--paper);font:inherit;font-size:12px;letter-spacing:.08em}
+  #next:hover{background:rgba(242,237,226,.18)}
+
+  /* ---- підказка взаємодії + тости ---- */
+  #prompt{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);
+    font-size:12px;letter-spacing:.08em;padding:8px 14px;border-radius:10px;
+    background:rgba(13,27,30,.5);border:1px solid rgba(242,237,226,.2);
+    opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  #prompt.on{opacity:1}
+  #toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    font-size:15px;letter-spacing:.02em;padding:12px 20px;border-radius:12px;
+    background:rgba(13,27,30,.6);border:1px solid rgba(127,176,105,.4);
+    opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;text-align:center}
+
+  /* ---- мобільні контроли ---- */
   #stick{position:absolute;left:26px;bottom:26px;width:126px;height:126px;border-radius:50%;
     border:1px solid rgba(242,237,226,.28);background:rgba(13,27,30,.25);display:none;touch-action:none}
   #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;
     border-radius:50%;background:rgba(242,237,226,.55)}
-  #jump{position:absolute;right:26px;bottom:34px;width:86px;height:86px;border-radius:50%;
-    border:1px solid rgba(242,237,226,.28);background:rgba(201,111,63,.35);display:none;
+  #jump,#act{position:absolute;right:26px;border-radius:50%;display:none;
     align-items:center;justify-content:center;font-size:11px;letter-spacing:.1em;
-    color:var(--paper);touch-action:none;user-select:none}
+    color:var(--paper);touch-action:none;user-select:none;border:1px solid rgba(242,237,226,.28)}
+  #jump{bottom:34px;width:86px;height:86px;background:rgba(201,111,63,.35)}
+  #act{bottom:132px;width:68px;height:68px;background:rgba(127,176,105,.32)}
   body.touch #stick,body.touch #jump{display:flex}
+  body.touch #act.on{display:flex}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="hud">
-    <div><b>WASD</b> рух · <b>Shift</b> біг · <b>Space</b> стрибок</div>
-    <div><b>Тягни мишею</b> — камера · <b>колесо</b> — зум · <b>T</b> — джойстик · <b>F</b> — весь екран</div>
+    <div><b>WASD</b> рух · <b>Shift</b> біг · <b>Space</b> стрибок · <b>E</b> дія</div>
+    <div><b>Миша</b> — камера · <b>T</b> джойстик · <b>F</b> екран · <b>R</b> спочатку</div>
   </div>
   <div id="stats">—</div>
   <button id="fs" title="На весь екран (F)" aria-label="На весь екран">⛶</button>
+
+  <div id="quest">
+    <div id="compass">
+      <svg id="needle" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 3 L30 32 L20 25.5 L10 32 Z"/>
+      </svg>
+      <span id="dist"></span>
+    </div>
+    <div id="qtext"></div>
+  </div>
+
+  <div id="prompt"></div>
+  <div id="toast"></div>
+
+  <div id="dlg">
+    <div id="who"></div>
+    <div id="say"></div>
+    <button id="next">ДАЛІ</button>
+  </div>
+
   <div id="stick"><div id="knob"></div></div>
+  <div id="act">E</div>
   <div id="jump">JUMP</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* ============================================================
-   WALKER 3D — мінімальний рушій для веб-гри
+   «НЕ ТАКИЙ СТРАШНИЙ» — квест на процедурному ландшафті
    Three.js r128 · один файл · без збірки
-   Блоки: 1) шум  2) ландшафт-чанки  3) персонаж  4) керування  5) цикл
+   1) шум  2) чанки  3) фігурки  4) квести  5) керування  6) цикл
    ============================================================ */
 
-// ---------- 0. НАЛАШТУВАННЯ ----------
 const CFG = {
   seed: 1337,
-  chunkSize: 80,      // метрів
-  chunkSeg: 40,       // деталізація сітки чанка
-  viewChunks: 2,      // радіус підвантаження (2 => 5x5)
+  chunkSize: 80, chunkSeg: 40, viewChunks: 2,
   waterLevel: 0,
-  walkSpeed: 6,
-  runSpeed: 12,
-  jumpForce: 11,
-  gravity: 30,
-  camDist: 8
+  walkSpeed: 6, runSpeed: 12, jumpForce: 11, gravity: 30,
+  camDist: 8,
+  homeRadius: 26,      // радіус вирівняної галявини біля дому
+  pickupRange: 2.6,    // автопідбір предмета
+  talkRange: 4.5
 };
 
 // ---------- 1. ШУМ ----------
@@ -98,21 +167,30 @@ function noise2(x, y){
 function fbm(x, y, oct){
   let sum = 0, norm = 0, amp = 1, freq = 1;
   for (let i = 0; i < oct; i++){
-    sum  += amp * noise2(x * freq, y * freq);
+    sum += amp * noise2(x * freq, y * freq);
     norm += amp; amp *= 0.5; freq *= 2;
   }
   return sum / norm;
 }
-// головна функція рельєфу: висота у будь-якій точці світу
-function terrainHeight(x, z){
+function rawHeight(x, z){
   let h = fbm(x * 0.0055, z * 0.0055, 5);
   h = Math.pow(h, 1.7);
   let e = (h - 0.22) * 95;
-  e += (noise2(x * 0.045, z * 0.045) - 0.5) * 2.2;  // дрібні нерівності
-  if (e < 0) e *= 0.45;                              // пологе дно
+  e += (noise2(x * 0.045, z * 0.045) - 0.5) * 2.2;
+  if (e < 0) e *= 0.45;
   return e;
 }
-// детермінований ГПВЧ для об'єктів чанка
+// дім вирівнює рельєф навколо себе — інакше хата стоїть на схилі
+const HOME = new THREE.Vector3();
+let homeReady = false;
+function terrainHeight(x, z){
+  const e = rawHeight(x, z);
+  if (!homeReady) return e;
+  const d = Math.hypot(x - HOME.x, z - HOME.z);
+  if (d >= CFG.homeRadius) return e;
+  const t = d / CFG.homeRadius, k = t * t * (3 - 2 * t);
+  return HOME.y * (1 - k) + e * k;
+}
 function mulberry32(a){
   return function(){
     a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -129,7 +207,6 @@ scene.background = new THREE.Color(SKY);
 scene.fog = new THREE.Fog(SKY, 120, CFG.chunkSize * CFG.viewChunks + 60);
 
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 2000);
-
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -141,27 +218,25 @@ scene.add(new THREE.HemisphereLight(0xcfe6f0, 0x54503f, 0.85));
 const sun = new THREE.DirectionalLight(0xfff2d8, 0.95);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.near = 1;
-sun.shadow.camera.far = 160;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 160;
 const S = 45;
 Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S });
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun, sun.target);
 
-// вода
 const water = new THREE.Mesh(
   new THREE.PlaneGeometry(1400, 1400),
-  new THREE.MeshLambertMaterial({ color: 0x2f6f86, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+  new THREE.MeshLambertMaterial({ color: 0x2f6f86, transparent: true, opacity: .72, side: THREE.DoubleSide })
 );
 water.rotation.x = -Math.PI / 2;
 water.position.y = CFG.waterLevel;
 scene.add(water);
 
-// ---------- 3. ЧАНКИ ЛАНДШАФТУ ----------
+// ---------- 3. ЧАНКИ ----------
 const chunks = new Map();
 const buildQueue = [];
 
-const treeTrunkGeo = new THREE.CylinderGeometry(0.22, 0.32, 2.4, 5);
+const treeTrunkGeo = new THREE.CylinderGeometry(.22, .32, 2.4, 5);
 const treeCrownGeo = new THREE.ConeGeometry(1.6, 4.2, 6);
 const rockGeo      = new THREE.DodecahedronGeometry(1, 0);
 const matTrunk = new THREE.MeshPhongMaterial({ color: 0x5a4632, shininess: 0, flatShading: true });
@@ -169,25 +244,25 @@ const matCrown = new THREE.MeshPhongMaterial({ color: 0x3f7a45, shininess: 0, fl
 const matRock  = new THREE.MeshPhongMaterial({ color: 0x8a8378, shininess: 0, flatShading: true });
 
 function colorAt(y, slope, out){
-  if (y < 1.2)       out.setHex(0xd8c9a0);        // пісок
-  else if (y < 9)    out.setHex(0x6d9b4c);        // трава
-  else if (y < 20)   out.setHex(0x5b8543);        // темніша трава
-  else if (y < 30)   out.setHex(0x7d7568);        // камінь
-  else               out.setHex(0xe8eef2);        // сніг
-  if (slope < 0.72 && y > 1.2) out.setHex(0x776e63); // круті схили — скеля
+  if (y < 1.2)      out.setHex(0xd8c9a0);
+  else if (y < 9)   out.setHex(0x6d9b4c);
+  else if (y < 20)  out.setHex(0x5b8543);
+  else if (y < 30)  out.setHex(0x7d7568);
+  else              out.setHex(0xe8eef2);
+  if (slope < .72 && y > 1.2) out.setHex(0x776e63);
   return out;
 }
 
 function buildChunk(cx, cz){
   const group = new THREE.Group();
   const ox = cx * CFG.chunkSize, oz = cz * CFG.chunkSize;
+  const colliders = [];
 
   const geo = new THREE.PlaneGeometry(CFG.chunkSize, CFG.chunkSize, CFG.chunkSeg, CFG.chunkSeg);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++){
+  for (let i = 0; i < pos.count; i++)
     pos.setY(i, terrainHeight(pos.getX(i) + ox, pos.getZ(i) + oz));
-  }
   geo.computeVertexNormals();
 
   const nrm = geo.attributes.normal;
@@ -202,41 +277,41 @@ function buildChunk(cx, cz){
   const ground = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({
     vertexColors: true, shininess: 0, flatShading: true
   }));
-  ground.receiveShadow = true;
-  ground.castShadow = true;
+  ground.receiveShadow = ground.castShadow = true;
   group.add(ground);
 
-  // рослинність / каміння
   const rnd = mulberry32(cx * 73856093 ^ cz * 19349663 ^ CFG.seed);
   for (let i = 0; i < 26; i++){
-    const lx = (rnd() - 0.5) * CFG.chunkSize;
-    const lz = (rnd() - 0.5) * CFG.chunkSize;
+    const lx = (rnd() - .5) * CFG.chunkSize, lz = (rnd() - .5) * CFG.chunkSize;
     const wx = lx + ox, wz = lz + oz;
+    if (Math.hypot(wx - HOME.x, wz - HOME.z) < CFG.homeRadius) continue;  // галявина чиста
     const h = terrainHeight(wx, wz);
-    const slope = terrainHeight(wx + 1.5, wz) - h;
-    if (Math.abs(slope) > 1.6) continue;
+    if (Math.abs(terrainHeight(wx + 1.5, wz) - h) > 1.6) continue;
 
-    if (h > 1.6 && h < 22 && rnd() > 0.35){
+    if (h > 1.6 && h < 22 && rnd() > .35){
       const t = new THREE.Group();
       const trunk = new THREE.Mesh(treeTrunkGeo, matTrunk); trunk.position.y = 1.2;
       const crown = new THREE.Mesh(treeCrownGeo, matCrown); crown.position.y = 4.0;
       trunk.castShadow = crown.castShadow = true;
       t.add(trunk, crown);
-      t.position.set(lx, h, lz);
-      t.scale.setScalar(0.75 + rnd() * 0.7);
-      t.rotation.y = rnd() * Math.PI;
+      const s = .75 + rnd() * .7;
+      t.position.set(lx, h, lz); t.scale.setScalar(s); t.rotation.y = rnd() * Math.PI;
       group.add(t);
-    } else if (h > 0.5 && rnd() > 0.7){
+      colliders.push({ x: wx, z: wz, r: .55 * s });
+    } else if (h > .5 && rnd() > .7){
       const r = new THREE.Mesh(rockGeo, matRock);
-      r.position.set(lx, h + 0.2, lz);
-      r.scale.set(0.6 + rnd(), 0.5 + rnd() * 0.7, 0.6 + rnd());
+      const sx = .6 + rnd();
+      r.position.set(lx, h + .2, lz);
+      r.scale.set(sx, .5 + rnd() * .7, .6 + rnd());
       r.rotation.set(rnd(), rnd(), rnd());
       r.castShadow = r.receiveShadow = true;
       group.add(r);
+      colliders.push({ x: wx, z: wz, r: sx * .8 });
     }
   }
 
   group.position.set(ox, 0, oz);
+  group.userData.colliders = colliders;
   scene.add(group);
   chunks.set(cx + ',' + cz, group);
 }
@@ -244,91 +319,284 @@ function buildChunk(cx, cz){
 function disposeChunk(key){
   const g = chunks.get(key);
   g.traverse(o => { if (o.isMesh && o.geometry.attributes.color) o.geometry.dispose(); });
-  scene.remove(g);
-  chunks.delete(key);
+  scene.remove(g); chunks.delete(key);
 }
 
 function updateChunks(px, pz){
-  const ccx = Math.round(px / CFG.chunkSize);
-  const ccz = Math.round(pz / CFG.chunkSize);
+  const ccx = Math.round(px / CFG.chunkSize), ccz = Math.round(pz / CFG.chunkSize);
   const R = CFG.viewChunks;
-
-  for (let dz = -R; dz <= R; dz++){
-    for (let dx = -R; dx <= R; dx++){
-      const key = (ccx + dx) + ',' + (ccz + dz);
-      if (!chunks.has(key) && !buildQueue.some(q => q.key === key)){
-        buildQueue.push({ key, cx: ccx + dx, cz: ccz + dz,
-                          d: dx * dx + dz * dz });
-      }
-    }
+  for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++){
+    const key = (ccx + dx) + ',' + (ccz + dz);
+    if (!chunks.has(key) && !buildQueue.some(q => q.key === key))
+      buildQueue.push({ key, cx: ccx + dx, cz: ccz + dz, d: dx*dx + dz*dz });
   }
   buildQueue.sort((a, b) => a.d - b.d);
-
   for (const key of chunks.keys()){
     const [kx, kz] = key.split(',').map(Number);
     if (Math.abs(kx - ccx) > R + 1 || Math.abs(kz - ccz) > R + 1) disposeChunk(key);
   }
 }
 
-// ---------- 4. ПЕРСОНАЖ (блочна фігурка) ----------
-function box(w, h, d, color){
-  const m = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshLambertMaterial({ color })
-  );
-  m.castShadow = true;
-  return m;
-}
-// кінцівка з півотом угорі (як плече/стегно)
-function limb(w, h, d, color, x, y){
-  const pivot = new THREE.Group();
-  const mesh = box(w, h, d, color);
-  mesh.position.y = -h / 2;
-  pivot.add(mesh);
-  pivot.position.set(x, y, 0);
-  return pivot;
-}
-
-const SKIN = 0xf2c48a, SHIRT = 0xc96f3f, PANTS = 0x2f4858;
-const player = new THREE.Group();
-
-const torso = box(1.0, 1.1, 0.55, SHIRT); torso.position.y = 1.55;
-const head  = box(0.72, 0.72, 0.72, SKIN); head.position.y = 2.46;
-const face  = box(0.3, 0.12, 0.02, 0x1b1b1b); face.position.set(0, 2.5, 0.37);
-
-const armL = limb(0.3, 1.05, 0.3, SKIN, -0.66, 2.05);
-const armR = limb(0.3, 1.05, 0.3, SKIN,  0.66, 2.05);
-const legL = limb(0.36, 1.0, 0.36, PANTS, -0.26, 1.0);
-const legR = limb(0.36, 1.0, 0.36, PANTS,  0.26, 1.0);
-
-player.add(torso, head, face, armL, armR, legL, legR);
-player.traverse(o => { if (o.isMesh) o.castShadow = true; });
-scene.add(player);
-
-const P = {
-  pos: new THREE.Vector3(0, 40, 0),
-  vel: new THREE.Vector3(),
-  yaw: 0,
-  grounded: false,
-  phase: 0
-};
-// шукаємо стартову точку вище рівня води
-(function spawn(){
-  for (let r = 0; r < 600; r += 12){
-    for (let a = 0; a < 8; a++){
-      const x = Math.cos(a) * r, z = Math.sin(a) * r;
-      const h = terrainHeight(x, z);
-      if (h > 2 && h < 25){ P.pos.set(x, h, z); return; }
+// колізії з деревами/камінням поблизу
+function resolveCollisions(p, radius){
+  const ccx = Math.round(p.x / CFG.chunkSize), ccz = Math.round(p.z / CFG.chunkSize);
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++){
+    const g = chunks.get((ccx + dx) + ',' + (ccz + dz));
+    if (!g) continue;
+    for (const c of g.userData.colliders){
+      const ex = p.x - c.x, ez = p.z - c.z;
+      const rr = c.r + radius, d2 = ex*ex + ez*ez;
+      if (d2 < rr*rr && d2 > 1e-6){
+        const d = Math.sqrt(d2), push = (rr - d) / d;
+        p.x += ex * push; p.z += ez * push;
+      }
     }
   }
-  P.pos.y = terrainHeight(0, 0);
+}
+
+// ---------- 4. ФІГУРКИ ----------
+function box(w, h, d, color){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
+  m.castShadow = true; return m;
+}
+function limb(w, h, d, color, x, y){
+  const pivot = new THREE.Group();
+  const mesh = box(w, h, d, color); mesh.position.y = -h / 2;
+  pivot.add(mesh); pivot.position.set(x, y, 0);
+  return pivot;
+}
+// блочна фігурка; повертає групу + посилання на кінцівки
+function makeFigure(skin, shirt, pants, scale){
+  const g = new THREE.Group();
+  const torso = box(1.0, 1.1, .55, shirt); torso.position.y = 1.55;
+  const head  = box(.72, .72, .72, skin);  head.position.y = 2.46;
+  const face  = box(.3, .12, .02, 0x1b1b1b); face.position.set(0, 2.5, .37);
+  const armL = limb(.3, 1.05, .3, skin, -.66, 2.05);
+  const armR = limb(.3, 1.05, .3, skin,  .66, 2.05);
+  const legL = limb(.36, 1.0, .36, pants, -.26, 1.0);
+  const legR = limb(.36, 1.0, .36, pants,  .26, 1.0);
+  g.add(torso, head, face, armL, armR, legL, legR);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  g.scale.setScalar(scale || 1);
+  return Object.assign(g, { torso, armL, armR, legL, legR });
+}
+
+// монстр-батько — гравець
+const player = makeFigure(0x7fb069, 0x3d5a45, 0x2f4858, 1);
+player.add((() => {           // ріжки, щоб читався як монстр
+  const horns = new THREE.Group();
+  const geo = new THREE.ConeGeometry(.11, .38, 5);
+  const mat = new THREE.MeshLambertMaterial({ color: 0xe6dcc4 });
+  const a = new THREE.Mesh(geo, mat), b = new THREE.Mesh(geo, mat);
+  a.position.set(-.22, 2.95, 0); b.position.set(.22, 2.95, 0);
+  a.castShadow = b.castShadow = true;
+  horns.add(a, b); return horns;
+})());
+scene.add(player);
+
+const P = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, grounded: false, phase: 0 };
+
+// стартова точка: перша суша вище рівня води
+(function spawn(){
+  outer:
+  for (let r = 0; r < 900; r += 12){
+    for (let a = 0; a < 8; a++){
+      const x = Math.cos(a) * r, z = Math.sin(a) * r, h = rawHeight(x, z);
+      if (h > 3 && h < 22){ HOME.set(x, h, z); break outer; }
+    }
+  }
+  homeReady = true;
+  P.pos.set(HOME.x + 6, HOME.y, HOME.z + 6);
 })();
 
-// ---------- 5. КЕРУВАННЯ ----------
-// повний екран
+// --- дім ---
+const home = new THREE.Group();
+(function buildHome(){
+  const wall = box(6, 3.4, 5, 0x8a6a4d); wall.position.y = 1.7;
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.6, 4),
+    new THREE.MeshPhongMaterial({ color: 0x7a3f33, shininess: 0, flatShading: true }));
+  roof.position.y = 4.6; roof.rotation.y = Math.PI / 4; roof.castShadow = true;
+  const door = box(1.3, 2.2, .2, 0x4a3524); door.position.set(0, 1.1, 2.55);
+  wall.receiveShadow = true;
+  home.add(wall, roof, door);
+  home.position.copy(HOME);
+  scene.add(home);
+})();
+// вогнище перед домом (спалахне у фіналі)
+const fire = new THREE.Group();
+const fireLight = new THREE.PointLight(0xffa347, 0, 26);
+(function buildFire(){
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, .22, 5, 9),
+    new THREE.MeshPhongMaterial({ color: 0x6f6961, shininess: 0, flatShading: true }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .2;
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(.7, 1.6, 5),
+    new THREE.MeshBasicMaterial({ color: 0xffb14a }));
+  flame.position.y = .9; flame.visible = false;
+  fireLight.position.y = 1.2;
+  fire.add(ring, flame, fireLight);
+  fire.position.set(HOME.x + 7, HOME.y, HOME.z + 7);
+  fire.position.y = terrainHeight(fire.position.x, fire.position.z);
+  fire.userData.flame = flame;
+  scene.add(fire);
+})();
+// донька біля дверей
+const kid = makeFigure(0x8fbf7a, 0xc96f3f, 0x2f4858, .62);
+kid.position.set(HOME.x + 1.2, HOME.y, HOME.z + 4.2);
+kid.position.y = terrainHeight(kid.position.x, kid.position.z);
+kid.rotation.y = Math.PI;
+scene.add(kid);
+
+// ---------- 5. КВЕСТИ ----------
+const QUESTS = [
+  { id:'lamp', item:'світляк',  count:1, hint:'Світляки водяться в лісі',
+    intro:'Тату, ліхтар над дверима згас. У темряві мене видно, і це неввічливо.',
+    done:'Ось тепер нас нормально не видно. Дякую.' },
+  { id:'toy',  item:'іграшка',  count:1, hint:'Мала гралась десь на пагорбі',
+    intro:'І ще… я загубила Гримчика. Він десь там, де високо.',
+    done:'Гримчику, ти живий! Тобто, ну, ти ж іграшка.' },
+  { id:'wood', item:'поліно',   count:3, hint:'Сухі поліна лежать по лісу',
+    intro:'Мама сказала: без дров вечері не буде. Три поліна, тату.',
+    done:'Три. Рівно три. Мама буде вражена.' }
+];
+const ENDING = 'Вогонь горить, вечеря вариться, ліхтар світить.\nЖахливо затишно.';
+
+const G = { qi: 0, taken: false, got: 0, collected: {}, finished: false };
+const items = [];   // {mesh, id, qi}
+
+// збереження
+const SAVE_KEY = 'walker3d.quest';
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({
+    qi: G.qi, taken: G.taken, got: G.got, collected: G.collected, finished: G.finished
+  })); }catch(e){}
+}
+function load(){
+  try{ Object.assign(G, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); }catch(e){}
+}
+load();
+
+const markerGeo  = new THREE.OctahedronGeometry(.45, 0);
+const beamGeo    = new THREE.CylinderGeometry(.12, .12, 14, 6);
+function itemPosition(qi, idx){
+  const r = mulberry32(CFG.seed + qi * 7919 + idx * 104729);
+  const a = r() * Math.PI * 2;
+  for (let d = 70 + r() * 70; d < 400; d += 18){
+    const x = HOME.x + Math.cos(a) * d, z = HOME.z + Math.sin(a) * d;
+    const h = terrainHeight(x, z);
+    if (h > 2 && h < 26) return new THREE.Vector3(x, h, z);
+  }
+  return new THREE.Vector3(HOME.x + Math.cos(a) * 90, 5, HOME.z + Math.sin(a) * 90);
+}
+function spawnItems(qi){
+  for (const it of items) scene.remove(it.mesh);
+  items.length = 0;
+  const q = QUESTS[qi]; if (!q) return;
+  for (let i = 0; i < q.count; i++){
+    const id = q.id + '_' + i;
+    if (G.collected[id]) continue;
+    const p = itemPosition(qi, i);
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(markerGeo, new THREE.MeshBasicMaterial({ color: 0xffe27a }));
+    m.position.y = 1.4;
+    const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({
+      color: 0xffe27a, transparent: true, opacity: .16 }));
+    beam.position.y = 7;
+    g.add(m, beam); g.position.copy(p);
+    scene.add(g);
+    items.push({ mesh: g, id, gem: m });
+  }
+}
+
+// UI
+const qBox = document.getElementById('quest'), qText = document.getElementById('qtext');
+const needle = document.getElementById('needle'), distEl = document.getElementById('dist');
+const dlg = document.getElementById('dlg'), whoEl = document.getElementById('who'),
+      sayEl = document.getElementById('say'), nextBtn = document.getElementById('next');
+const promptEl = document.getElementById('prompt'), toastEl = document.getElementById('toast');
+const actBtn = document.getElementById('act');
+
+let dialogQueue = [], dialogOpen = false;
+function talk(who, lines){
+  dialogQueue = lines.slice(); whoEl.textContent = who;
+  dialogOpen = true; dlg.classList.add('on'); advance();
+}
+function advance(){
+  if (!dialogQueue.length){ dlg.classList.remove('on'); dialogOpen = false; refreshQuest(); return; }
+  sayEl.textContent = dialogQueue.shift();
+  nextBtn.textContent = dialogQueue.length ? 'ДАЛІ' : 'ГАРАЗД';
+}
+nextBtn.addEventListener('click', advance);
+
+let toastTimer;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.style.opacity = 1; toastEl.style.transform = 'translate(-50%,-60%)';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.style.opacity = 0; toastEl.style.transform = 'translate(-50%,-50%)';
+  }, 1600);
+}
+
+function refreshQuest(){
+  const q = QUESTS[G.qi];
+  if (G.finished){
+    qText.innerHTML = 'Все зроблено.<small>Гуляй скільки хочеш — світ нескінченний</small>';
+    qBox.classList.add('on'); return;
+  }
+  if (!q) return;
+  if (!G.taken){
+    qText.innerHTML = 'Поговори з донькою біля дому<small>Вона знає, що робити</small>';
+  } else if (G.got < q.count){
+    qText.innerHTML = 'Принести: ' + q.item + ' — ' + G.got + '/' + q.count +
+      '<small>' + q.hint + '</small>';
+  } else {
+    qText.innerHTML = 'Повертайся додому<small>' + q.item + ' зібрано</small>';
+  }
+  qBox.classList.add('on');
+}
+
+function currentTarget(){
+  if (G.finished) return null;
+  const q = QUESTS[G.qi]; if (!q) return null;
+  if (!G.taken || G.got >= q.count) return kid.position;
+  let best = null, bd = Infinity;
+  for (const it of items){
+    const d = it.mesh.position.distanceToSquared(P.pos);
+    if (d < bd){ bd = d; best = it.mesh.position; }
+  }
+  return best;
+}
+
+function interactKid(){
+  const q = QUESTS[G.qi];
+  if (G.finished){ talk('Донька', ['Ще раз погуляємо?', 'Просто побудь поруч.']); return; }
+  if (!G.taken){
+    G.taken = true; G.got = 0; spawnItems(G.qi); save();
+    talk('Донька', [q.intro, 'Йди за компасом — я почекаю.']);
+  } else if (G.got >= q.count){
+    G.qi++; G.taken = false; G.got = 0; save();
+    const nq = QUESTS[G.qi];
+    if (!nq){
+      G.finished = true; save();
+      fire.userData.flame.visible = true; fireLight.intensity = 1.6;
+      talk('Донька', [q.done, ...ENDING.split('\n')]);
+    } else {
+      talk('Донька', [q.done, 'Але є ще одна справа…']);
+      spawnItems(G.qi);
+    }
+  } else {
+    talk('Донька', ['Ще не все. Треба ' + q.item + ': ' + G.got + ' з ' + q.count + '.']);
+  }
+}
+
+if (G.finished){ fire.userData.flame.visible = true; fireLight.intensity = 1.6; }
+if (G.taken) spawnItems(G.qi);
+refreshQuest();
+
+// ---------- 6. КЕРУВАННЯ ----------
 const appEl = document.getElementById('app'), fsBtn = document.getElementById('fs');
 const canFS = !!(appEl.requestFullscreen || appEl.webkitRequestFullscreen);
-if (!canFS) fsBtn.hidden = true;   // iPhone Safari не має Fullscreen API
+if (!canFS) fsBtn.hidden = true;
 function isFS(){ return document.fullscreenElement || document.webkitFullscreenElement; }
 function toggleFS(){
   if (!canFS) return;
@@ -339,26 +607,36 @@ fsBtn.addEventListener('click', toggleFS);
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange'])
   document.addEventListener(ev, () => fsBtn.textContent = isFS() ? '✕' : '⛶');
 
+let nearKid = false;
+function doAction(){
+  if (dialogOpen){ advance(); return; }
+  if (nearKid) interactKid();
+}
+
 const keys = {};
 addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'Space') e.preventDefault();
   if (e.code === 'KeyT') document.body.classList.toggle('touch');
   if (e.code === 'KeyF') toggleFS();
+  if (e.code === 'KeyE' || e.code === 'Enter') doAction();
+  if (e.code === 'KeyR'){
+    try{ localStorage.removeItem(SAVE_KEY); }catch(err){}
+    location.reload();
+  }
 });
 addEventListener('keyup', e => keys[e.code] = false);
 
-let camYaw = 0, camPitch = 0.28, camDist = CFG.camDist;
+let camYaw = 0, camPitch = .28, camDist = CFG.camDist;
 const el = renderer.domElement;
 let dragging = false, lastX = 0, lastY = 0;
-
 el.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
 addEventListener('mouseup', () => dragging = false);
 addEventListener('mousemove', e => {
   if (!dragging) return;
-  camYaw   -= (e.clientX - lastX) * 0.005;
-  camPitch += (e.clientY - lastY) * 0.004;
-  camPitch = Math.max(-0.35, Math.min(1.0, camPitch));
+  camYaw   -= (e.clientX - lastX) * .005;
+  camPitch += (e.clientY - lastY) * .004;
+  camPitch = Math.max(-.35, Math.min(1.0, camPitch));
   lastX = e.clientX; lastY = e.clientY;
 });
 el.addEventListener('wheel', e => {
@@ -366,21 +644,19 @@ el.addEventListener('wheel', e => {
   camDist = Math.max(3, Math.min(20, camDist + Math.sign(e.deltaY) * 1.2));
 }, { passive: false });
 
-// тач: ліва половина — камера, віртуальний джойстик, кнопка стрибка
 const touchInput = { x: 0, y: 0, jump: false };
-if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 || 'ontouchstart' in window
-    || location.search.includes('touch'))
+if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0
+    || 'ontouchstart' in window || location.search.includes('touch'))
   document.body.classList.add('touch');
 
 const stick = document.getElementById('stick'), knob = document.getElementById('knob');
 let stickId = null;
 function stickMove(p){
   const r = stick.getBoundingClientRect();
-  let dx = p.clientX - (r.left + r.width / 2);
-  let dy = p.clientY - (r.top + r.height / 2);
+  let dx = p.clientX - (r.left + r.width / 2), dy = p.clientY - (r.top + r.height / 2);
   const max = r.width / 2 - 12, len = Math.hypot(dx, dy) || 1;
   if (len > max){ dx *= max / len; dy *= max / len; }
-  knob.style.transform = `translate(${dx}px,${dy}px)`;
+  knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
   touchInput.x = dx / max; touchInput.y = dy / max;
 }
 stick.addEventListener('pointerdown', e => {
@@ -397,67 +673,62 @@ stick.addEventListener('pointercancel', stickEnd);
 
 const jumpBtn = document.getElementById('jump');
 jumpBtn.addEventListener('pointerdown', e => { touchInput.jump = true; e.preventDefault(); });
-addEventListener('pointerup',   () => touchInput.jump = false);
+addEventListener('pointerup', () => touchInput.jump = false);
+actBtn.addEventListener('pointerdown', e => { doAction(); e.preventDefault(); });
 
 el.addEventListener('touchstart', e => { const t = e.changedTouches[0]; lastX = t.clientX; lastY = t.clientY; });
 el.addEventListener('touchmove', e => {
   const t = e.changedTouches[0];
-  camYaw   -= (t.clientX - lastX) * 0.006;
-  camPitch += (t.clientY - lastY) * 0.005;
-  camPitch = Math.max(-0.35, Math.min(1.0, camPitch));
+  camYaw   -= (t.clientX - lastX) * .006;
+  camPitch += (t.clientY - lastY) * .005;
+  camPitch = Math.max(-.35, Math.min(1.0, camPitch));
   lastX = t.clientX; lastY = t.clientY;
   e.preventDefault();
 }, { passive: false });
 
-// ---------- 6. ЦИКЛ ----------
+// ---------- 7. ЦИКЛ ----------
 const clock = new THREE.Clock();
 const statsEl = document.getElementById('stats');
 let fpsT = 0, fpsN = 0;
+const tmp = new THREE.Vector3();
 
 function tick(){
   requestAnimationFrame(tick);
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const dt = Math.min(clock.getDelta(), .05);
 
-  // будуємо не більше одного чанка за кадр — без фризів
   updateChunks(P.pos.x, P.pos.z);
   if (buildQueue.length){
     const q = buildQueue.shift();
     if (!chunks.has(q.key)) buildChunk(q.cx, q.cz);
   }
 
-  // напрямки відносно камери
   const fwd   = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
   const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
 
   let ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   let iz = (keys.KeyW || keys.ArrowUp    ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
   ix += touchInput.x; iz -= touchInput.y;
+  if (dialogOpen){ ix = 0; iz = 0; }
 
-  const move = new THREE.Vector3()
-    .addScaledVector(right, ix)
-    .addScaledVector(fwd, iz);
-  const moving = move.lengthSq() > 0.01;
+  const move = new THREE.Vector3().addScaledVector(right, ix).addScaledVector(fwd, iz);
+  const moving = move.lengthSq() > .01;
   if (moving) move.normalize();
 
-  const running = keys.ShiftLeft || keys.ShiftRight || Math.hypot(touchInput.x, touchInput.y) > 0.85;
+  const running = keys.ShiftLeft || keys.ShiftRight || Math.hypot(touchInput.x, touchInput.y) > .85;
   let speed = running ? CFG.runSpeed : CFG.walkSpeed;
-  if (P.pos.y < CFG.waterLevel) speed *= 0.5;   // у воді повільніше
-
+  if (P.pos.y < CFG.waterLevel) speed *= .5;
   P.pos.addScaledVector(move, speed * dt);
+  resolveCollisions(P.pos, .5);
 
-  // гравітація + земля
   P.vel.y -= CFG.gravity * dt;
   P.pos.y += P.vel.y * dt;
   const ground = terrainHeight(P.pos.x, P.pos.z);
-  if (P.pos.y <= ground){
-    P.pos.y = ground; P.vel.y = 0; P.grounded = true;
-  } else P.grounded = false;
-
-  if ((keys.Space || touchInput.jump) && P.grounded){
+  if (P.pos.y <= ground){ P.pos.y = ground; P.vel.y = 0; P.grounded = true; }
+  else P.grounded = false;
+  if ((keys.Space || touchInput.jump) && P.grounded && !dialogOpen){
     P.vel.y = CFG.jumpForce; P.grounded = false;
   }
 
-  // поворот фігурки в бік руху
   if (moving){
     const target = Math.atan2(move.x, move.z);
     let d = target - P.yaw;
@@ -468,24 +739,60 @@ function tick(){
   player.position.copy(P.pos);
   player.rotation.y = P.yaw;
 
-  // анімація кінцівок
   if (!P.grounded){
-    armL.rotation.x = armR.rotation.x = -2.4;
-    legL.rotation.x = -0.4; legR.rotation.x = 0.4;
+    player.armL.rotation.x = player.armR.rotation.x = -2.4;
+    player.legL.rotation.x = -.4; player.legR.rotation.x = .4;
   } else if (moving){
     P.phase += dt * (running ? 15 : 9);
-    const amp = running ? 1.15 : 0.75;
-    const s = Math.sin(P.phase);
-    armL.rotation.x =  s * amp; armR.rotation.x = -s * amp;
-    legL.rotation.x = -s * amp; legR.rotation.x =  s * amp;
-    torso.position.y = 1.55 + Math.abs(s) * 0.06;
+    const amp = running ? 1.15 : .75, s = Math.sin(P.phase);
+    player.armL.rotation.x =  s * amp; player.armR.rotation.x = -s * amp;
+    player.legL.rotation.x = -s * amp; player.legR.rotation.x =  s * amp;
+    player.torso.position.y = 1.55 + Math.abs(s) * .06;
   } else {
     P.phase = 0;
-    const idle = Math.sin(clock.elapsedTime * 2) * 0.04;
-    armL.rotation.x = armR.rotation.x = idle;
-    legL.rotation.x = legR.rotation.x = 0;
-    torso.position.y = 1.55 + idle * 0.5;
+    const idle = Math.sin(clock.elapsedTime * 2) * .04;
+    player.armL.rotation.x = player.armR.rotation.x = idle;
+    player.legL.rotation.x = player.legR.rotation.x = 0;
+    player.torso.position.y = 1.55 + idle * .5;
   }
+  // донька дихає і дивиться на гравця
+  kid.torso.position.y = 1.55 + Math.sin(clock.elapsedTime * 1.6) * .05;
+  kid.rotation.y = Math.atan2(P.pos.x - kid.position.x, P.pos.z - kid.position.z);
+
+  // підбір предметів
+  const q = QUESTS[G.qi];
+  for (let i = items.length - 1; i >= 0; i--){
+    const it = items[i];
+    it.gem.rotation.y += dt * 1.6;
+    it.gem.position.y = 1.4 + Math.sin(clock.elapsedTime * 2 + i) * .18;
+    if (it.mesh.position.distanceTo(P.pos) < CFG.pickupRange){
+      scene.remove(it.mesh); items.splice(i, 1);
+      G.collected[it.id] = 1; G.got++; save();
+      toast('Знайдено: ' + q.item + '  ' + G.got + '/' + q.count);
+      refreshQuest();
+    }
+  }
+
+  // взаємодія з донькою
+  const dk = kid.position.distanceTo(P.pos);
+  nearKid = dk < CFG.talkRange;
+  if (nearKid && !dialogOpen){
+    promptEl.textContent = 'E / тап — поговорити';
+    promptEl.classList.add('on'); actBtn.classList.add('on');
+  } else {
+    promptEl.classList.remove('on'); actBtn.classList.remove('on');
+  }
+
+  // компас
+  const tgt = currentTarget();
+  if (tgt){
+    tmp.subVectors(tgt, P.pos);
+    const ang = Math.atan2(tmp.x, tmp.z) - Math.atan2(fwd.x, fwd.z);
+    const dist = Math.hypot(tmp.x, tmp.z);
+    needle.style.transform = 'rotate(' + (ang * 180 / Math.PI) + 'deg)';
+    needle.classList.toggle('near', dist < 15);
+    distEl.textContent = Math.round(dist) + ' м';
+  } else { distEl.textContent = ''; needle.classList.remove('near'); }
 
   // камера
   const look = new THREE.Vector3(P.pos.x, P.pos.y + 1.8, P.pos.z);
@@ -496,17 +803,20 @@ function tick(){
   camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 14));
   camera.lookAt(look);
 
-  // сонце і вода їдуть за гравцем
   sun.position.set(P.pos.x + 60, P.pos.y + 90, P.pos.z + 40);
   sun.target.position.copy(P.pos);
   water.position.x = P.pos.x; water.position.z = P.pos.z;
+  if (G.finished){
+    const f = fire.userData.flame;
+    f.scale.setScalar(.9 + Math.sin(clock.elapsedTime * 9) * .12);
+    fireLight.intensity = 1.4 + Math.sin(clock.elapsedTime * 11) * .3;
+  }
 
   renderer.render(scene, camera);
 
   fpsN++; fpsT += dt;
-  if (fpsT > 0.5){
-    statsEl.textContent =
-      `${Math.round(fpsN / fpsT)} fps · x ${P.pos.x.toFixed(0)} z ${P.pos.z.toFixed(0)} · h ${P.pos.y.toFixed(1)}`;
+  if (fpsT > .5){
+    statsEl.textContent = Math.round(fpsN / fpsT) + ' fps';
     fpsN = 0; fpsT = 0;
   }
 }
