@@ -7,14 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#9fc7d6">
-<title>Не такий страшний — квест</title>
+<title>П'ять містечок — квест</title>
 <style>
-  :root{
-    --ink:#0d1b1e;
-    --paper:#f2ede2;
-    --moss:#7fb069;
-    --clay:#c96f3f;
-  }
+  :root{ --ink:#0d1b1e; --paper:#f2ede2; --moss:#7fb069; --clay:#c96f3f; }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:100%;height:100%;overflow:hidden;background:var(--ink);
     font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;color:var(--paper)}
@@ -22,10 +17,10 @@
   canvas{display:block;touch-action:none}
 
   .hud{position:absolute;left:18px;top:16px;font-size:11px;line-height:1.7;
-    letter-spacing:.06em;text-transform:uppercase;opacity:.6;pointer-events:none;
+    letter-spacing:.06em;text-transform:uppercase;opacity:.55;pointer-events:none;
     text-shadow:0 1px 2px rgba(0,0,0,.6)}
   .hud b{color:var(--moss);font-weight:600}
-  #stats{position:absolute;right:66px;top:18px;font-size:11px;opacity:.5;
+  #stats{position:absolute;right:66px;top:18px;font-size:11px;opacity:.55;
     letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 
   #fs{position:absolute;right:16px;top:12px;width:40px;height:40px;border-radius:11px;
@@ -33,22 +28,20 @@
     font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
     -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .15s}
   #fs:hover{background:rgba(13,27,30,.55)}
-  #fs:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
   #fs[hidden]{display:none}
 
-  /* ---- квестовий журнал + компас ---- */
   #quest{position:absolute;left:50%;top:62px;transform:translateX(-50%);
-    display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;
+    display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:14px;
     background:rgba(13,27,30,.42);border:1px solid rgba(242,237,226,.16);
     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-    max-width:min(560px,90vw);pointer-events:none;opacity:0;transition:opacity .4s}
+    max-width:min(600px,92vw);pointer-events:none;opacity:0;transition:opacity .4s}
   #quest.on{opacity:1}
-  #qtext{font-size:12.5px;line-height:1.45;letter-spacing:.01em}
+  #qtext{font-size:12.5px;line-height:1.45}
   #qtext small{display:block;opacity:.6;font-size:11px;margin-top:3px}
+
   #compass{flex:0 0 54px;width:54px;height:54px;border-radius:50%;
     background:rgba(13,27,30,.35);border:1px solid rgba(242,237,226,.28);
     position:relative;display:grid;place-items:center}
-  /* риска зверху = напрямок, куди дивиться камера */
   #compass::before{content:'';position:absolute;top:3px;left:50%;width:2px;height:6px;
     margin-left:-1px;border-radius:1px;background:rgba(242,237,226,.5)}
   #needle{width:40px;height:40px;transition:transform .1s linear;
@@ -60,10 +53,9 @@
   #dist{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);
     font-size:10px;opacity:.7;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 
-  /* ---- діалог ---- */
   #dlg{position:absolute;left:50%;bottom:0;transform:translate(-50%,110%);
     width:min(620px,92vw);margin-bottom:26px;padding:20px 22px;border-radius:18px;
-    background:rgba(13,27,30,.82);border:1px solid rgba(242,237,226,.18);
+    background:rgba(13,27,30,.84);border:1px solid rgba(242,237,226,.18);
     -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
     transition:transform .32s cubic-bezier(.2,.8,.3,1)}
   #dlg.on{transform:translate(-50%,0)}
@@ -74,18 +66,19 @@
     color:var(--paper);font:inherit;font-size:12px;letter-spacing:.08em}
   #next:hover{background:rgba(242,237,226,.18)}
 
-  /* ---- підказка взаємодії + тости ---- */
   #prompt{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);
-    font-size:12px;letter-spacing:.08em;padding:8px 14px;border-radius:10px;
+    font-size:12px;letter-spacing:.06em;padding:8px 14px;border-radius:10px;
     background:rgba(13,27,30,.5);border:1px solid rgba(242,237,226,.2);
     opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
   #prompt.on{opacity:1}
   #toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    font-size:15px;letter-spacing:.02em;padding:12px 20px;border-radius:12px;
+    font-size:15px;padding:12px 20px;border-radius:12px;text-align:center;
     background:rgba(13,27,30,.6);border:1px solid rgba(127,176,105,.4);
-    opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;text-align:center}
+    opacity:0;transition:opacity .4s,transform .4s;pointer-events:none}
+  #banner{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);
+    font-size:26px;letter-spacing:.3em;text-transform:uppercase;opacity:0;
+    transition:opacity .8s;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.7)}
 
-  /* ---- мобільні контроли ---- */
   #stick{position:absolute;left:26px;bottom:26px;width:126px;height:126px;border-radius:50%;
     border:1px solid rgba(242,237,226,.28);background:rgba(13,27,30,.25);display:none;touch-action:none}
   #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;
@@ -110,14 +103,13 @@
 
   <div id="quest">
     <div id="compass">
-      <svg id="needle" viewBox="0 0 40 40" aria-hidden="true">
-        <path d="M20 3 L30 32 L20 25.5 L10 32 Z"/>
-      </svg>
+      <svg id="needle" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L30 32 L20 25.5 L10 32 Z"/></svg>
       <span id="dist"></span>
     </div>
     <div id="qtext"></div>
   </div>
 
+  <div id="banner"></div>
   <div id="prompt"></div>
   <div id="toast"></div>
 
@@ -135,9 +127,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* ============================================================
-   «НЕ ТАКИЙ СТРАШНИЙ» — квест на процедурному ландшафті
-   Three.js r128 · один файл · без збірки
-   1) шум  2) чанки  3) фігурки  4) квести  5) керування  6) цикл
+   П'ЯТЬ МІСТЕЧОК — квест на процедурному ландшафті
+   1) шум  2) міста  3) чанки  4) фігурки  5) квести  6) керування  7) цикл
    ============================================================ */
 
 const CFG = {
@@ -146,9 +137,10 @@ const CFG = {
   waterLevel: 0,
   walkSpeed: 6, runSpeed: 12, jumpForce: 11, gravity: 30,
   camDist: 8,
-  homeRadius: 26,      // радіус вирівняної галявини біля дому
-  pickupRange: 2.6,    // автопідбір предмета
-  talkRange: 4.5
+  townRadius: 52,      // радіус вирівняної землі під містом
+  townCull: 300,       // далі цієї відстані місто не малюється
+  pickupRange: 2.6,
+  talkRange: 5
 };
 
 // ---------- 1. ШУМ ----------
@@ -158,38 +150,27 @@ function hash2(x, y){
 }
 function noise2(x, y){
   const xi = Math.floor(x), yi = Math.floor(y);
-  const xf = x - xi,        yf = y - yi;
+  const xf = x - xi, yf = y - yi;
   const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-  const a = hash2(xi, yi),     b = hash2(xi + 1, yi);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi);
   const c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
-  return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v;
+  return a*(1-u)*(1-v) + b*u*(1-v) + c*(1-u)*v + d*u*v;
 }
 function fbm(x, y, oct){
   let sum = 0, norm = 0, amp = 1, freq = 1;
   for (let i = 0; i < oct; i++){
     sum += amp * noise2(x * freq, y * freq);
-    norm += amp; amp *= 0.5; freq *= 2;
+    norm += amp; amp *= .5; freq *= 2;
   }
   return sum / norm;
 }
 function rawHeight(x, z){
-  let h = fbm(x * 0.0055, z * 0.0055, 5);
+  let h = fbm(x * .0055, z * .0055, 5);
   h = Math.pow(h, 1.7);
-  let e = (h - 0.22) * 95;
-  e += (noise2(x * 0.045, z * 0.045) - 0.5) * 2.2;
-  if (e < 0) e *= 0.45;
+  let e = (h - .22) * 95;
+  e += (noise2(x * .045, z * .045) - .5) * 2.2;
+  if (e < 0) e *= .45;
   return e;
-}
-// дім вирівнює рельєф навколо себе — інакше хата стоїть на схилі
-const HOME = new THREE.Vector3();
-let homeReady = false;
-function terrainHeight(x, z){
-  const e = rawHeight(x, z);
-  if (!homeReady) return e;
-  const d = Math.hypot(x - HOME.x, z - HOME.z);
-  if (d >= CFG.homeRadius) return e;
-  const t = d / CFG.homeRadius, k = t * t * (3 - 2 * t);
-  return HOME.y * (1 - k) + e * k;
 }
 function mulberry32(a){
   return function(){
@@ -200,13 +181,73 @@ function mulberry32(a){
   };
 }
 
-// ---------- 2. СЦЕНА ----------
+// ---------- 2. РОЗМІЩЕННЯ МІСТ ----------
+// шукаємо рівнини: точка вище води, з малим перепадом висот навколо
+const TOWNS = [
+  { name:'КРЕМІНКА',  npc:'МЕР ГНАТ',        item:'печатка мерії', count:1,
+    intro:'Монстр? Чудово. Люди печатку не знайдуть, а ти високий.\nВона десь за околицею.',
+    done:'Печатка на місці. Місто знову законне.' },
+  { name:'СОСНІВКА',  npc:'ДИРЕКТОРКА ЛІДА', item:'ящик крейди', count:2,
+    intro:'Крейду завезли, але візник загубив два ящики по дорозі.\nДіти пишуть пальцем по пилюці.',
+    done:'Два ящики. Тепер у нас знову є математика.' },
+  { name:'ЗАЛІЗНЕ',   npc:'ШИНОМОНТАЖНИК',   item:'колесо', count:2,
+    intro:'Два колеса злетіли з причепа і покотились у поле.\nДалеко покотились, чесно кажучи.',
+    done:'Обидва. Тепер причіп знову причіп, а не лавка.' },
+  { name:'ТИХЕ',      npc:'АПТЕКАРКА ВІРА',  item:'пучок трави', count:3,
+    intro:'Треба три пучки гіркої трави. Росте там, де нікого немає.\nТобто скрізь навколо.',
+    done:'Три пучки. Половина міста вже кашляє менше.' },
+  { name:'ПРИСТАНЬ',  npc:'КОМІРНИК СТЕПАН', item:'ящик з вантажем', count:2,
+    intro:'Два ящики змило з причалу. Склад порожній, а накладна повна.',
+    done:'Ящики на складі. Накладна більше не бреше.' }
+];
+
+const townSites = [];
+(function placeTowns(){
+  for (const tol of [3.0, 5.0, 8.0, 14.0]){          // послаблюємо вимогу до рівнини
+    for (let r = 150; r < 2000 && townSites.length < TOWNS.length; r += 40){
+      for (let i = 0; i < 18 && townSites.length < TOWNS.length; i++){
+        const a = i / 18 * Math.PI * 2 + r * .013;
+        const x = Math.cos(a) * r, z = Math.sin(a) * r;
+        const h = rawHeight(x, z);
+        if (h < 3 || h > 18) continue;
+        let flat = true;
+        for (let k = 0; k < 8; k++){
+          const aa = k / 8 * Math.PI * 2;
+          if (Math.abs(rawHeight(x + Math.cos(aa) * 34, z + Math.sin(aa) * 34) - h) > tol){ flat = false; break; }
+        }
+        if (!flat) continue;
+        if (townSites.some(s => Math.hypot(s.x - x, s.z - z) < 330)) continue;
+        townSites.push(new THREE.Vector3(x, h, z));
+      }
+    }
+    if (townSites.length >= TOWNS.length) break;
+  }
+})();
+
+// рельєф з урахуванням вирівняних плато під містами
+function terrainHeight(x, z){
+  const e = rawHeight(x, z);
+  for (const s of townSites){
+    const d = Math.hypot(x - s.x, z - s.z);
+    if (d >= CFG.townRadius) continue;
+    const t = d / CFG.townRadius, k = t * t * (3 - 2 * t);
+    return s.y * (1 - k) + e * k;
+  }
+  return e;
+}
+function inAnyTown(x, z, extra){
+  for (const s of townSites)
+    if (Math.hypot(x - s.x, z - s.z) < CFG.townRadius + (extra || 0)) return true;
+  return false;
+}
+
+// ---------- 3. СЦЕНА ----------
 const scene = new THREE.Scene();
 const SKY = 0x9fc7d6;
 scene.background = new THREE.Color(SKY);
-scene.fog = new THREE.Fog(SKY, 120, CFG.chunkSize * CFG.viewChunks + 60);
+scene.fog = new THREE.Fog(SKY, 140, 330);
 
-const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 2000);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .1, 2000);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -214,25 +255,24 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.getElementById('app').appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xcfe6f0, 0x54503f, 0.85));
-const sun = new THREE.DirectionalLight(0xfff2d8, 0.95);
+scene.add(new THREE.HemisphereLight(0xcfe6f0, 0x54503f, .85));
+const sun = new THREE.DirectionalLight(0xfff2d8, .95);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.near = 1; sun.shadow.camera.far = 160;
-const S = 45;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 200;
+const S = 55;
 Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S });
 sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun, sun.target);
 
 const water = new THREE.Mesh(
-  new THREE.PlaneGeometry(1400, 1400),
+  new THREE.PlaneGeometry(1600, 1600),
   new THREE.MeshLambertMaterial({ color: 0x2f6f86, transparent: true, opacity: .72, side: THREE.DoubleSide })
 );
-water.rotation.x = -Math.PI / 2;
-water.position.y = CFG.waterLevel;
+water.rotation.x = -Math.PI / 2; water.position.y = CFG.waterLevel;
 scene.add(water);
 
-// ---------- 3. ЧАНКИ ----------
+// ---------- 4. ЧАНКИ ЛАНДШАФТУ ----------
 const chunks = new Map();
 const buildQueue = [];
 
@@ -275,8 +315,7 @@ function buildChunk(cx, cz){
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
   const ground = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({
-    vertexColors: true, shininess: 0, flatShading: true
-  }));
+    vertexColors: true, shininess: 0, flatShading: true }));
   ground.receiveShadow = ground.castShadow = true;
   group.add(ground);
 
@@ -284,7 +323,7 @@ function buildChunk(cx, cz){
   for (let i = 0; i < 26; i++){
     const lx = (rnd() - .5) * CFG.chunkSize, lz = (rnd() - .5) * CFG.chunkSize;
     const wx = lx + ox, wz = lz + oz;
-    if (Math.hypot(wx - HOME.x, wz - HOME.z) < CFG.homeRadius) continue;  // галявина чиста
+    if (inAnyTown(wx, wz, 6)) continue;
     const h = terrainHeight(wx, wz);
     if (Math.abs(terrainHeight(wx + 1.5, wz) - h) > 1.6) continue;
 
@@ -321,7 +360,6 @@ function disposeChunk(key){
   g.traverse(o => { if (o.isMesh && o.geometry.attributes.color) o.geometry.dispose(); });
   scene.remove(g); chunks.delete(key);
 }
-
 function updateChunks(px, pz){
   const ccx = Math.round(px / CFG.chunkSize), ccz = Math.round(pz / CFG.chunkSize);
   const R = CFG.viewChunks;
@@ -337,24 +375,205 @@ function updateChunks(px, pz){
   }
 }
 
-// колізії з деревами/камінням поблизу
+// ---------- 5. МІСТА ----------
+const BUILDINGS = [
+  { n:'МЕРІЯ',      w:11, h:8,  d:9,  c:0xe4dcc8, roof:0x8c5f4a },
+  { n:'БАНК',       w:9,  h:7,  d:8,  c:0xcfd6d8, roof:0x5b6b6f },
+  { n:'ШКОЛА',      w:13, h:6,  d:8,  c:0xe8cfa8, roof:0x9c5a3c },
+  { n:'МАГАЗИН',    w:8,  h:5,  d:7,  c:0xd8b48c, roof:0x6f8f5a },
+  { n:'СКЛАД',      w:12, h:6,  d:12, c:0xb0a894, roof:0x6b6459 },
+  { n:'ШИНОМОНТАЖ', w:8,  h:4.5,d:8,  c:0xa8a29a, roof:0x4f4a44 },
+  { n:'АПТЕКА',     w:7,  h:5,  d:7,  c:0xd6e2d0, roof:0x4e7a55 },
+  { n:'ПОШТА',      w:8,  h:5.5,d:7,  c:0xdcc8b0, roof:0x7a5a4a },
+  { n:'КАФЕ',       w:7,  h:4.5,d:7,  c:0xe6c9a0, roof:0xb06a45 },
+  { n:'ЗАПРАВКА',   w:9,  h:4,  d:6,  c:0xdedad2, roof:0xc96f3f }
+];
+
+// текстура вікон для висоток — одна на всі
+const windowTex = (function(){
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#7d8b93'; g.fillRect(0, 0, 64, 64);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++){
+    g.fillStyle = Math.random() > .35 ? '#2b3a42' : '#c9d9df';
+    g.fillRect(x * 16 + 4, y * 16 + 5, 9, 8);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+})();
+
+function makeLabel(text, size){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(13,27,30,.72)';
+  g.fillRect(0, 12, 256, 40);
+  g.font = 'bold 26px ui-monospace, Menlo, monospace';
+  g.fillStyle = '#f2ede2'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 128, 33);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  spr.scale.set(size || 7, (size || 7) / 4, 1);
+  return spr;
+}
+
+// --- злиття геометрій: одне місто = один меш замість ~50 ---
+function mergeParts(parts){
+  let total = 0;
+  for (const p of parts){
+    if (p.geo.index) p.geo = p.geo.toNonIndexed();
+    total += p.geo.attributes.position.count;
+  }
+  const pos = new Float32Array(total * 3), nrm = new Float32Array(total * 3);
+  const col = new Float32Array(total * 3), uv  = new Float32Array(total * 2);
+  const c = new THREE.Color();
+  let o = 0;
+  for (const p of parts){
+    const g = p.geo, n = g.attributes.position.count;
+    pos.set(g.attributes.position.array, o * 3);
+    nrm.set(g.attributes.normal.array, o * 3);
+    if (g.attributes.uv) uv.set(g.attributes.uv.array, o * 2);
+    c.set(p.color);
+    for (let i = 0; i < n; i++){
+      col[(o + i) * 3] = c.r; col[(o + i) * 3 + 1] = c.g; col[(o + i) * 3 + 2] = c.b;
+    }
+    g.dispose();
+    o += n;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal',   new THREE.BufferAttribute(nrm, 3));
+  geo.setAttribute('color',    new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('uv',       new THREE.BufferAttribute(uv, 2));
+  geo.computeBoundingSphere();
+  return geo;
+}
+const ONE = new THREE.Vector3(1, 1, 1);
+function matAt(x, z, ry){
+  return new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry || 0, 0)), ONE);
+}
+function addBox(parts, color, w, h, d, lx, ly, lz, mat){
+  const g = new THREE.BoxGeometry(w, h, d);
+  g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(mat, new THREE.Matrix4().makeTranslation(lx, ly, lz)));
+  parts.push({ geo: g, color });
+}
+
+function addBuilding(parts, def, mat){
+  addBox(parts, def.c,    def.w,      def.h, def.d,      0, def.h / 2,   0, mat);          // корпус
+  addBox(parts, def.roof, def.w + .8, .5,    def.d + .8, 0, def.h + .25, 0, mat);          // дах
+  addBox(parts, 0x4a3524, 1.4, 2.2, .2, 0, 1.1, def.d / 2 + .1, mat);                      // двері
+  const rows = Math.max(1, Math.floor((def.h - 2.6) / 2.2));
+  for (let r = 0; r < rows; r++)
+    for (let i = -1; i <= 1; i += 2)
+      addBox(parts, 0x2b3a42, 1.1, 1.1, .15,
+        i * (def.w / 2 - 1.6), 3.2 + r * 2.2, def.d / 2 + .08, mat);                       // вікна
+}
+
+const towns = [];   // {def, pos, group, labels, npc, colliders, index}
+
+function buildTown(index){
+  const def = TOWNS[index], pos = townSites[index];
+  const rnd = mulberry32(CFG.seed + index * 6151);
+  const group = new THREE.Group();
+  group.position.copy(pos);
+  const labels = new THREE.Group();          // вивіски малюємо лише зблизька
+  const colliders = [], parts = [], towerParts = [];
+
+  // площа і дві дороги
+  const plaza = new THREE.CircleGeometry(15, 26);
+  plaza.rotateX(-Math.PI / 2); plaza.translate(0, .08, 0);
+  parts.push({ geo: plaza, color: 0x4a4a48 });
+  for (let i = 0; i < 2; i++){
+    const road = new THREE.PlaneGeometry(7, 96);
+    road.rotateX(-Math.PI / 2);
+    if (i) road.rotateY(Math.PI / 2);
+    road.translate(0, .06, 0);
+    parts.push({ geo: road, color: 0x46464a });
+  }
+
+  // 8–10 будинків по кільцю, фасадами до площі
+  const count = 8 + Math.floor(rnd() * 3);
+  const pool = BUILDINGS.slice(1);
+  for (let i = pool.length - 1; i > 0; i--){
+    const j = Math.floor(rnd() * (i + 1));
+    const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+  }
+  const list = [BUILDINGS[0]].concat(pool.slice(0, count - 1));
+
+  list.forEach((bd, i) => {
+    const a = i / list.length * Math.PI * 2 + rnd() * .12;
+    const dist = 24 + rnd() * 8;
+    const bx = Math.cos(a) * dist, bz = Math.sin(a) * dist;
+    addBuilding(parts, bd, matAt(bx, bz, Math.atan2(-Math.cos(a), -Math.sin(a))));
+    const label = makeLabel(bd.n, bd.w * .8);
+    label.position.set(bx, bd.h + 1.6, bz);
+    labels.add(label);
+    colliders.push({ x: pos.x + bx, z: pos.z + bz, r: Math.max(bd.w, bd.d) * .55 });
+  });
+
+  // дві висотки: корпус з текстурою вікон, дашок — у загальний меш
+  for (let i = 0; i < 2; i++){
+    const a = rnd() * Math.PI * 2, dist = 40 + rnd() * 6;
+    const tx = Math.cos(a) * dist, tz = Math.sin(a) * dist;
+    const h = 18 + rnd() * 12, w = 7 + rnd() * 2;
+    const body = new THREE.BoxGeometry(w, h, w);
+    const uvA = body.attributes.uv, ru = Math.round(w / 3), rv = Math.round(h / 3);
+    for (let k = 0; k < uvA.count; k++) uvA.setXY(k, uvA.getX(k) * ru, uvA.getY(k) * rv);
+    body.applyMatrix4(new THREE.Matrix4().multiplyMatrices(matAt(tx, tz, 0),
+      new THREE.Matrix4().makeTranslation(0, h / 2, 0)));
+    towerParts.push({ geo: body, color: 0xffffff });
+    addBox(parts, 0x555f63, w + .6, .6, w + .6, tx, h + .3, tz, matAt(0, 0, 0));
+    colliders.push({ x: pos.x + tx, z: pos.z + tz, r: w * .6 });
+  }
+
+  const shell = new THREE.Mesh(mergeParts(parts),
+    new THREE.MeshLambertMaterial({ vertexColors: true }));
+  shell.castShadow = shell.receiveShadow = true;
+  group.add(shell);
+
+  const towers = new THREE.Mesh(mergeParts(towerParts),
+    new THREE.MeshLambertMaterial({ map: windowTex, vertexColors: true }));
+  towers.castShadow = towers.receiveShadow = true;
+  group.add(towers);
+
+  const sign = makeLabel(def.name, 16);
+  sign.position.y = 13; group.add(sign);      // назва міста видно здалеку
+  group.add(labels);
+  scene.add(group);
+
+  const npc = makeFigure(0xf2c48a, 0xc96f3f, 0x2f4858, .95);
+  const na = rnd() * Math.PI * 2;
+  npc.position.set(pos.x + Math.cos(na) * 11, 0, pos.z + Math.sin(na) * 11);
+  npc.position.y = terrainHeight(npc.position.x, npc.position.z);
+  scene.add(npc);
+
+  towns.push({ def, pos, group, labels, npc, colliders, index });
+}
+
+// колізії: дерева з чанків + будинки з найближчих міст
 function resolveCollisions(p, radius){
   const ccx = Math.round(p.x / CFG.chunkSize), ccz = Math.round(p.z / CFG.chunkSize);
   for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++){
     const g = chunks.get((ccx + dx) + ',' + (ccz + dz));
     if (!g) continue;
-    for (const c of g.userData.colliders){
-      const ex = p.x - c.x, ez = p.z - c.z;
-      const rr = c.r + radius, d2 = ex*ex + ez*ez;
-      if (d2 < rr*rr && d2 > 1e-6){
-        const d = Math.sqrt(d2), push = (rr - d) / d;
-        p.x += ex * push; p.z += ez * push;
-      }
+    push(p, radius, g.userData.colliders);
+  }
+  for (const t of towns)
+    if (Math.hypot(p.x - t.pos.x, p.z - t.pos.z) < 90) push(p, radius, t.colliders);
+}
+function push(p, radius, list){
+  for (const c of list){
+    const ex = p.x - c.x, ez = p.z - c.z;
+    const rr = c.r + radius, d2 = ex*ex + ez*ez;
+    if (d2 < rr*rr && d2 > 1e-6){
+      const d = Math.sqrt(d2), k = (rr - d) / d;
+      p.x += ex * k; p.z += ez * k;
     }
   }
 }
 
-// ---------- 4. ФІГУРКИ ----------
+// ---------- 6. ФІГУРКИ ----------
 function box(w, h, d, color){
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
   m.castShadow = true; return m;
@@ -365,7 +584,6 @@ function limb(w, h, d, color, x, y){
   pivot.add(mesh); pivot.position.set(x, y, 0);
   return pivot;
 }
-// блочна фігурка; повертає групу + посилання на кінцівки
 function makeFigure(skin, shirt, pants, scale){
   const g = new THREE.Group();
   const torso = box(1.0, 1.1, .55, shirt); torso.position.y = 1.55;
@@ -381,9 +599,8 @@ function makeFigure(skin, shirt, pants, scale){
   return Object.assign(g, { torso, armL, armR, legL, legR });
 }
 
-// монстр-батько — гравець
 const player = makeFigure(0x7fb069, 0x3d5a45, 0x2f4858, 1);
-player.add((() => {           // ріжки, щоб читався як монстр
+player.add((() => {
   const horns = new THREE.Group();
   const geo = new THREE.ConeGeometry(.11, .38, 5);
   const mat = new THREE.MeshLambertMaterial({ color: 0xe6dcc4 });
@@ -394,126 +611,67 @@ player.add((() => {           // ріжки, щоб читався як монс
 })());
 scene.add(player);
 
+for (let i = 0; i < townSites.length; i++) buildTown(i);
+
 const P = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, grounded: false, phase: 0 };
+P.pos.set(townSites[0].x + 26, 0, townSites[0].z + 26);
+P.pos.y = terrainHeight(P.pos.x, P.pos.z);
 
-// стартова точка: перша суша вище рівня води
-(function spawn(){
-  outer:
-  for (let r = 0; r < 900; r += 12){
-    for (let a = 0; a < 8; a++){
-      const x = Math.cos(a) * r, z = Math.sin(a) * r, h = rawHeight(x, z);
-      if (h > 3 && h < 22){ HOME.set(x, h, z); break outer; }
-    }
-  }
-  homeReady = true;
-  P.pos.set(HOME.x + 6, HOME.y, HOME.z + 6);
-})();
-
-// --- дім ---
-const home = new THREE.Group();
-(function buildHome(){
-  const wall = box(6, 3.4, 5, 0x8a6a4d); wall.position.y = 1.7;
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.6, 4),
-    new THREE.MeshPhongMaterial({ color: 0x7a3f33, shininess: 0, flatShading: true }));
-  roof.position.y = 4.6; roof.rotation.y = Math.PI / 4; roof.castShadow = true;
-  const door = box(1.3, 2.2, .2, 0x4a3524); door.position.set(0, 1.1, 2.55);
-  wall.receiveShadow = true;
-  home.add(wall, roof, door);
-  home.position.copy(HOME);
-  scene.add(home);
-})();
-// вогнище перед домом (спалахне у фіналі)
-const fire = new THREE.Group();
-const fireLight = new THREE.PointLight(0xffa347, 0, 26);
-(function buildFire(){
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, .22, 5, 9),
-    new THREE.MeshPhongMaterial({ color: 0x6f6961, shininess: 0, flatShading: true }));
-  ring.rotation.x = -Math.PI / 2; ring.position.y = .2;
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(.7, 1.6, 5),
-    new THREE.MeshBasicMaterial({ color: 0xffb14a }));
-  flame.position.y = .9; flame.visible = false;
-  fireLight.position.y = 1.2;
-  fire.add(ring, flame, fireLight);
-  fire.position.set(HOME.x + 7, HOME.y, HOME.z + 7);
-  fire.position.y = terrainHeight(fire.position.x, fire.position.z);
-  fire.userData.flame = flame;
-  scene.add(fire);
-})();
-// донька біля дверей
-const kid = makeFigure(0x8fbf7a, 0xc96f3f, 0x2f4858, .62);
-kid.position.set(HOME.x + 1.2, HOME.y, HOME.z + 4.2);
-kid.position.y = terrainHeight(kid.position.x, kid.position.z);
-kid.rotation.y = Math.PI;
-scene.add(kid);
-
-// ---------- 5. КВЕСТИ ----------
-const QUESTS = [
-  { id:'lamp', item:'світляк',  count:1, hint:'Світляки водяться в лісі',
-    intro:'Тату, ліхтар над дверима згас. У темряві мене видно, і це неввічливо.',
-    done:'Ось тепер нас нормально не видно. Дякую.' },
-  { id:'toy',  item:'іграшка',  count:1, hint:'Мала гралась десь на пагорбі',
-    intro:'І ще… я загубила Гримчика. Він десь там, де високо.',
-    done:'Гримчику, ти живий! Тобто, ну, ти ж іграшка.' },
-  { id:'wood', item:'поліно',   count:3, hint:'Сухі поліна лежать по лісу',
-    intro:'Мама сказала: без дров вечері не буде. Три поліна, тату.',
-    done:'Три. Рівно три. Мама буде вражена.' }
-];
-const ENDING = 'Вогонь горить, вечеря вариться, ліхтар світить.\nЖахливо затишно.';
-
-const G = { qi: 0, taken: false, got: 0, collected: {}, finished: false };
-const items = [];   // {mesh, id, qi}
-
-// збереження
-const SAVE_KEY = 'walker3d.quest';
-function save(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({
-    qi: G.qi, taken: G.taken, got: G.got, collected: G.collected, finished: G.finished
-  })); }catch(e){}
-}
-function load(){
+// ---------- 7. КВЕСТИ ----------
+const G = { q: {}, visited: {}, finished: false };
+const SAVE_KEY = 'walker3d.towns.v1';
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(G)); }catch(e){} }
+(function load(){
   try{ Object.assign(G, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); }catch(e){}
+})();
+function qs(i){
+  if (!G.q[i]) G.q[i] = { taken: false, got: 0, done: false, collected: {} };
+  return G.q[i];
 }
-load();
 
-const markerGeo  = new THREE.OctahedronGeometry(.45, 0);
-const beamGeo    = new THREE.CylinderGeometry(.12, .12, 14, 6);
-function itemPosition(qi, idx){
-  const r = mulberry32(CFG.seed + qi * 7919 + idx * 104729);
-  const a = r() * Math.PI * 2;
-  for (let d = 70 + r() * 70; d < 400; d += 18){
-    const x = HOME.x + Math.cos(a) * d, z = HOME.z + Math.sin(a) * d;
+const items = [];   // {mesh, gem, id, town}
+const markerGeo = new THREE.OctahedronGeometry(.45, 0);
+const beamGeo   = new THREE.CylinderGeometry(.12, .12, 16, 6);
+
+function itemPosition(ti, idx){
+  const r = mulberry32(CFG.seed + ti * 7919 + idx * 104729);
+  const a = r() * Math.PI * 2, base = townSites[ti];
+  for (let d = 70 + r() * 40; d < 320; d += 16){
+    const x = base.x + Math.cos(a) * d, z = base.z + Math.sin(a) * d;
+    if (inAnyTown(x, z, 10)) continue;
     const h = terrainHeight(x, z);
     if (h > 2 && h < 26) return new THREE.Vector3(x, h, z);
   }
-  return new THREE.Vector3(HOME.x + Math.cos(a) * 90, 5, HOME.z + Math.sin(a) * 90);
+  return new THREE.Vector3(base.x + Math.cos(a) * 100, 5, base.z + Math.sin(a) * 100);
 }
-function spawnItems(qi){
-  for (const it of items) scene.remove(it.mesh);
-  items.length = 0;
-  const q = QUESTS[qi]; if (!q) return;
+function spawnItems(ti){
+  const st = qs(ti), q = TOWNS[ti];
+  if (!st.taken || st.done) return;
   for (let i = 0; i < q.count; i++){
-    const id = q.id + '_' + i;
-    if (G.collected[id]) continue;
-    const p = itemPosition(qi, i);
+    const id = ti + '_' + i;
+    if (st.collected[id]) continue;
+    if (items.some(it => it.id === id)) continue;
     const g = new THREE.Group();
-    const m = new THREE.Mesh(markerGeo, new THREE.MeshBasicMaterial({ color: 0xffe27a }));
-    m.position.y = 1.4;
+    const gem = new THREE.Mesh(markerGeo, new THREE.MeshBasicMaterial({ color: 0xffe27a }));
+    gem.position.y = 1.4;
     const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({
       color: 0xffe27a, transparent: true, opacity: .16 }));
-    beam.position.y = 7;
-    g.add(m, beam); g.position.copy(p);
+    beam.position.y = 8;
+    g.add(gem, beam);
+    g.position.copy(itemPosition(ti, i));
     scene.add(g);
-    items.push({ mesh: g, id, gem: m });
+    items.push({ mesh: g, gem, id, town: ti });
   }
 }
+for (let i = 0; i < towns.length; i++) spawnItems(i);
 
-// UI
+// --- UI ---
 const qBox = document.getElementById('quest'), qText = document.getElementById('qtext');
 const needle = document.getElementById('needle'), distEl = document.getElementById('dist');
 const dlg = document.getElementById('dlg'), whoEl = document.getElementById('who'),
       sayEl = document.getElementById('say'), nextBtn = document.getElementById('next');
 const promptEl = document.getElementById('prompt'), toastEl = document.getElementById('toast');
-const actBtn = document.getElementById('act');
+const bannerEl = document.getElementById('banner'), actBtn = document.getElementById('act');
 
 let dialogQueue = [], dialogOpen = false;
 function talk(who, lines){
@@ -527,7 +685,7 @@ function advance(){
 }
 nextBtn.addEventListener('click', advance);
 
-let toastTimer;
+let toastTimer, bannerTimer;
 function toast(msg){
   toastEl.textContent = msg;
   toastEl.style.opacity = 1; toastEl.style.transform = 'translate(-50%,-60%)';
@@ -536,64 +694,73 @@ function toast(msg){
     toastEl.style.opacity = 0; toastEl.style.transform = 'translate(-50%,-50%)';
   }, 1600);
 }
-
-function refreshQuest(){
-  const q = QUESTS[G.qi];
-  if (G.finished){
-    qText.innerHTML = 'Все зроблено.<small>Гуляй скільки хочеш — світ нескінченний</small>';
-    qBox.classList.add('on'); return;
-  }
-  if (!q) return;
-  if (!G.taken){
-    qText.innerHTML = 'Поговори з донькою біля дому<small>Вона знає, що робити</small>';
-  } else if (G.got < q.count){
-    qText.innerHTML = 'Принести: ' + q.item + ' — ' + G.got + '/' + q.count +
-      '<small>' + q.hint + '</small>';
-  } else {
-    qText.innerHTML = 'Повертайся додому<small>' + q.item + ' зібрано</small>';
-  }
-  qBox.classList.add('on');
+function banner(msg){
+  bannerEl.textContent = msg; bannerEl.style.opacity = 1;
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => bannerEl.style.opacity = 0, 2600);
 }
 
-function currentTarget(){
-  if (G.finished) return null;
-  const q = QUESTS[G.qi]; if (!q) return null;
-  if (!G.taken || G.got >= q.count) return kid.position;
+// фокус: який квест зараз показуємо і куди дивиться компас
+function focusQuest(){
   let best = null, bd = Infinity;
-  for (const it of items){
-    const d = it.mesh.position.distanceToSquared(P.pos);
-    if (d < bd){ bd = d; best = it.mesh.position; }
+  for (const t of towns){
+    const st = qs(t.index);
+    if (st.done) continue;
+    let target, kind;
+    if (!st.taken)                       { target = t.npc.position; kind = 'take'; }
+    else if (st.got >= t.def.count)      { target = t.npc.position; kind = 'return'; }
+    else {
+      let ib = null, id = Infinity;
+      for (const it of items) if (it.town === t.index){
+        const d = it.mesh.position.distanceToSquared(P.pos);
+        if (d < id){ id = d; ib = it.mesh.position; }
+      }
+      if (!ib) { target = t.npc.position; kind = 'return'; }
+      else { target = ib; kind = 'collect'; }
+    }
+    // взяті квести пріоритетніші за нові
+    const w = (st.taken ? 0 : 1e6) + target.distanceTo(P.pos);
+    if (w < bd){ bd = w; best = { town: t, kind, target, st }; }
   }
   return best;
 }
 
-function interactKid(){
-  const q = QUESTS[G.qi];
-  if (G.finished){ talk('Донька', ['Ще раз погуляємо?', 'Просто побудь поруч.']); return; }
-  if (!G.taken){
-    G.taken = true; G.got = 0; spawnItems(G.qi); save();
-    talk('Донька', [q.intro, 'Йди за компасом — я почекаю.']);
-  } else if (G.got >= q.count){
-    G.qi++; G.taken = false; G.got = 0; save();
-    const nq = QUESTS[G.qi];
-    if (!nq){
-      G.finished = true; save();
-      fire.userData.flame.visible = true; fireLight.intensity = 1.6;
-      talk('Донька', [q.done, ...ENDING.split('\n')]);
-    } else {
-      talk('Донька', [q.done, 'Але є ще одна справа…']);
-      spawnItems(G.qi);
-    }
-  } else {
-    talk('Донька', ['Ще не все. Треба ' + q.item + ': ' + G.got + ' з ' + q.count + '.']);
+function refreshQuest(){
+  const f = focusQuest();
+  if (!f){
+    if (!G.finished){ G.finished = true; save(); banner('УСІ П\u2019ЯТЬ МІСТ'); }
+    qText.innerHTML = 'Усі справи зроблено.<small>Світ нескінченний — гуляй</small>';
+    qBox.classList.add('on'); return;
   }
+  const q = f.town.def, st = f.st;
+  if (f.kind === 'take')
+    qText.innerHTML = q.name + ' — знайди, хто дає роботу<small>' + q.npc + ' десь біля площі</small>';
+  else if (f.kind === 'collect')
+    qText.innerHTML = q.name + ': ' + q.item + ' — ' + st.got + '/' + q.count +
+      '<small>маркер видно здалеку</small>';
+  else
+    qText.innerHTML = q.name + ': повертайся до ' + q.npc + '<small>усе зібрано</small>';
+  qBox.classList.add('on');
 }
 
-if (G.finished){ fire.userData.flame.visible = true; fireLight.intensity = 1.6; }
-if (G.taken) spawnItems(G.qi);
+function interactNPC(t){
+  const st = qs(t.index), q = t.def;
+  if (st.done){ talk(q.npc, ['Дякую ще раз. Заходь, як будеш поруч.']); return; }
+  if (!st.taken){
+    st.taken = true; st.got = 0; spawnItems(t.index); save();
+    talk(q.npc, q.intro.split('\n').concat(['Треба: ' + q.item + ' — ' + q.count + ' шт.']));
+  } else if (st.got >= q.count){
+    st.done = true; save();
+    const left = towns.filter(x => !qs(x.index).done).length;
+    talk(q.npc, [q.done, left ? 'Кажуть, в інших містах теж не все гладко. Залишилось: ' + left + '.'
+                              : 'Схоже, ти обійшов усі п\u2019ять. Тепер відпочинь.']);
+  } else {
+    talk(q.npc, ['Ще не все. ' + q.item + ': ' + st.got + ' з ' + q.count + '.']);
+  }
+}
 refreshQuest();
 
-// ---------- 6. КЕРУВАННЯ ----------
+// ---------- 8. КЕРУВАННЯ ----------
 const appEl = document.getElementById('app'), fsBtn = document.getElementById('fs');
 const canFS = !!(appEl.requestFullscreen || appEl.webkitRequestFullscreen);
 if (!canFS) fsBtn.hidden = true;
@@ -607,10 +774,10 @@ fsBtn.addEventListener('click', toggleFS);
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange'])
   document.addEventListener(ev, () => fsBtn.textContent = isFS() ? '✕' : '⛶');
 
-let nearKid = false;
+let nearNPC = null;
 function doAction(){
   if (dialogOpen){ advance(); return; }
-  if (nearKid) interactKid();
+  if (nearNPC) interactNPC(nearNPC);
 }
 
 const keys = {};
@@ -620,10 +787,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyT') document.body.classList.toggle('touch');
   if (e.code === 'KeyF') toggleFS();
   if (e.code === 'KeyE' || e.code === 'Enter') doAction();
-  if (e.code === 'KeyR'){
-    try{ localStorage.removeItem(SAVE_KEY); }catch(err){}
-    location.reload();
-  }
+  if (e.code === 'KeyR'){ try{ localStorage.removeItem(SAVE_KEY); }catch(err){} location.reload(); }
 });
 addEventListener('keyup', e => keys[e.code] = false);
 
@@ -686,7 +850,7 @@ el.addEventListener('touchmove', e => {
   e.preventDefault();
 }, { passive: false });
 
-// ---------- 7. ЦИКЛ ----------
+// ---------- 9. ЦИКЛ ----------
 const clock = new THREE.Clock();
 const statsEl = document.getElementById('stats');
 let fpsT = 0, fpsN = 0;
@@ -755,39 +919,55 @@ function tick(){
     player.legL.rotation.x = player.legR.rotation.x = 0;
     player.torso.position.y = 1.55 + idle * .5;
   }
-  // донька дихає і дивиться на гравця
-  kid.torso.position.y = 1.55 + Math.sin(clock.elapsedTime * 1.6) * .05;
-  kid.rotation.y = Math.atan2(P.pos.x - kid.position.x, P.pos.z - kid.position.z);
 
-  // підбір предметів
-  const q = QUESTS[G.qi];
-  for (let i = items.length - 1; i >= 0; i--){
-    const it = items[i];
-    it.gem.rotation.y += dt * 1.6;
-    it.gem.position.y = 1.4 + Math.sin(clock.elapsedTime * 2 + i) * .18;
-    if (it.mesh.position.distanceTo(P.pos) < CFG.pickupRange){
-      scene.remove(it.mesh); items.splice(i, 1);
-      G.collected[it.id] = 1; G.got++; save();
-      toast('Знайдено: ' + q.item + '  ' + G.got + '/' + q.count);
-      refreshQuest();
+  // міста: культинг + анімація NPC + вхід у місто
+  let nearestTown = null, nearestTownD = Infinity;
+  nearNPC = null;
+  for (const t of towns){
+    const d = Math.hypot(P.pos.x - t.pos.x, P.pos.z - t.pos.z);
+    const vis = d < CFG.townCull;
+    t.group.visible = vis; t.npc.visible = vis;
+    t.labels.visible = vis && d < 150;
+    if (d < nearestTownD){ nearestTownD = d; nearestTown = t; }
+    if (vis){
+      t.npc.torso.position.y = 1.55 + Math.sin(clock.elapsedTime * 1.6 + t.index) * .05;
+      const dn = t.npc.position.distanceTo(P.pos);
+      if (dn < CFG.talkRange){
+        nearNPC = t;
+        t.npc.rotation.y = Math.atan2(P.pos.x - t.npc.position.x, P.pos.z - t.npc.position.z);
+      }
+    }
+    if (d < CFG.townRadius && !G.visited[t.index]){
+      G.visited[t.index] = 1; save(); banner(t.def.name);
     }
   }
 
-  // взаємодія з донькою
-  const dk = kid.position.distanceTo(P.pos);
-  nearKid = dk < CFG.talkRange;
-  if (nearKid && !dialogOpen){
-    promptEl.textContent = 'E / тап — поговорити';
+  if (nearNPC && !dialogOpen){
+    promptEl.textContent = 'E / тап — поговорити з ' + nearNPC.def.npc;
     promptEl.classList.add('on'); actBtn.classList.add('on');
   } else {
     promptEl.classList.remove('on'); actBtn.classList.remove('on');
   }
 
+  // підбір предметів
+  for (let i = items.length - 1; i >= 0; i--){
+    const it = items[i];
+    it.gem.rotation.y += dt * 1.6;
+    it.gem.position.y = 1.4 + Math.sin(clock.elapsedTime * 2 + i) * .18;
+    if (it.mesh.position.distanceTo(P.pos) < CFG.pickupRange){
+      const st = qs(it.town), q = TOWNS[it.town];
+      scene.remove(it.mesh); items.splice(i, 1);
+      st.collected[it.id] = 1; st.got++; save();
+      toast('Знайдено: ' + q.item + '  ' + st.got + '/' + q.count);
+      refreshQuest();
+    }
+  }
+
   // компас
-  const tgt = currentTarget();
-  if (tgt){
-    tmp.subVectors(tgt, P.pos);
-    const ang = Math.atan2(tmp.x, tmp.z) - Math.atan2(fwd.x, fwd.z);
+  const f = focusQuest();
+  if (f){
+    tmp.subVectors(f.target, P.pos);
+    const ang = Math.atan2(tmp.dot(right), tmp.dot(fwd));
     const dist = Math.hypot(tmp.x, tmp.z);
     needle.style.transform = 'rotate(' + (ang * 180 / Math.PI) + 'deg)';
     needle.classList.toggle('near', dist < 15);
@@ -806,17 +986,13 @@ function tick(){
   sun.position.set(P.pos.x + 60, P.pos.y + 90, P.pos.z + 40);
   sun.target.position.copy(P.pos);
   water.position.x = P.pos.x; water.position.z = P.pos.z;
-  if (G.finished){
-    const f = fire.userData.flame;
-    f.scale.setScalar(.9 + Math.sin(clock.elapsedTime * 9) * .12);
-    fireLight.intensity = 1.4 + Math.sin(clock.elapsedTime * 11) * .3;
-  }
 
   renderer.render(scene, camera);
 
   fpsN++; fpsT += dt;
   if (fpsT > .5){
-    statsEl.textContent = Math.round(fpsN / fpsT) + ' fps';
+    statsEl.textContent = Math.round(fpsN / fpsT) + ' fps · ' +
+      (nearestTown ? nearestTown.def.name + ' ' + Math.round(nearestTownD) + ' м' : '');
     fpsN = 0; fpsT = 0;
   }
 }
