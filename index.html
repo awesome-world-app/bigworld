@@ -15,38 +15,81 @@
     font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;color:var(--paper)}
   #app{position:relative;width:100%;height:100%}
   canvas{display:block;touch-action:none}
-  .hud{position:absolute;left:18px;top:16px;font-size:11px;line-height:1.7;
-    letter-spacing:.06em;text-transform:uppercase;opacity:.55;pointer-events:none;
-    text-shadow:0 1px 2px rgba(0,0,0,.6)}
-  .hud b{color:var(--moss);font-weight:600}
-  #stats{position:absolute;right:66px;top:18px;font-size:11px;opacity:.55;
-    letter-spacing:.06em;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-  #fs{position:absolute;right:16px;top:12px;width:40px;height:40px;border-radius:11px;
+  /* панель іконок зліва вгорі */
+  #tools{position:absolute;left:16px;top:12px;display:flex;gap:8px}
+  #tools button,#fs{width:48px;height:48px;border-radius:13px;
     border:1px solid rgba(242,237,226,.3);background:rgba(13,27,30,.32);color:var(--paper);
-    font-size:15px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
-    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-  #fs[hidden]{display:none}
-  #quest{position:absolute;left:50%;top:62px;transform:translateX(-50%);
-    display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:14px;
+    font-size:23px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .15s}
+  #tools button:hover,#fs:hover{background:rgba(13,27,30,.6)}
+  #tools button[hidden],#fs[hidden]{display:none}
+  /* кнопка фулскріна — біля міні-карти */
+  #fs{position:absolute;right:170px;top:16px}
+
+  /* назва мелодії */
+  #track{display:flex;align-items:center;padding:0 14px;height:48px;border-radius:13px;
+    background:rgba(13,27,30,.32);border:1px solid rgba(242,237,226,.3);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    font-size:11.5px;letter-spacing:.03em;max-width:230px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;opacity:.9}
+
+  /* іконка-еквалайзер */
+  .eq{display:flex;align-items:flex-end;gap:2.5px;height:19px}
+  .eq i{width:3px;height:5px;border-radius:1.5px;background:var(--moss);
+    animation:eqb .85s ease-in-out infinite;animation-play-state:paused}
+  #snd.playing .eq i{animation-play-state:running}
+  .eq i:nth-child(2){animation-delay:.12s}
+  .eq i:nth-child(3){animation-delay:.28s}
+  .eq i:nth-child(4){animation-delay:.42s}
+  .eq i:nth-child(5){animation-delay:.6s}
+  @keyframes eqb{0%,100%{height:5px}50%{height:19px}}
+
+  /* міні-карта */
+  #mm{position:absolute;right:16px;top:16px;width:140px;height:140px;border-radius:50%;
+    border:1px solid rgba(242,237,226,.3);background:rgba(13,27,30,.4);
+    box-shadow:0 2px 14px rgba(0,0,0,.35);pointer-events:none}
+  #stats{position:absolute;right:16px;top:164px;width:140px;text-align:center;
+    font-size:11.5px;letter-spacing:.04em;pointer-events:none;padding:6px 6px;
+    border-radius:10px;background:rgba(13,27,30,.55);border:1px solid rgba(242,237,226,.16);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:.95}
+
+  /* модалка налаштувань */
+  #setup{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(6,14,16,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:5}
+  #setup.on{display:flex}
+  #setup .panel{width:min(420px,90vw);padding:24px;border-radius:18px;
+    background:rgba(13,27,30,.92);border:1px solid rgba(242,237,226,.18)}
+  #setup h2{font-size:11px;letter-spacing:.24em;color:var(--clay);margin-bottom:16px;font-weight:600}
+  #setup dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:12.5px;margin-bottom:20px}
+  #setup dt{color:var(--moss);white-space:nowrap}
+  #setup dd{opacity:.75}
+  #setup .row{display:flex;gap:8px;flex-wrap:wrap}
+  #setup .row button{flex:1;min-width:110px;padding:10px;border-radius:10px;cursor:pointer;
+    border:1px solid rgba(242,237,226,.28);background:rgba(242,237,226,.07);
+    color:var(--paper);font:inherit;font-size:11.5px;letter-spacing:.06em}
+  #setup .row button:hover{background:rgba(242,237,226,.16)}
+  #quest{position:absolute;left:16px;top:76px;
+    display:flex;align-items:center;gap:16px;padding:14px 22px 34px;border-radius:16px;
     background:rgba(13,27,30,.42);border:1px solid rgba(242,237,226,.16);
     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-    max-width:min(620px,92vw);pointer-events:none;opacity:0;transition:opacity .4s}
+    max-width:min(430px,calc(100vw - 250px));pointer-events:none;opacity:0;transition:opacity .4s}
   #quest.on{opacity:1}
-  #qtext{font-size:12.5px;line-height:1.45}
-  #qtext small{display:block;opacity:.6;font-size:11px;margin-top:3px}
-  #compass{flex:0 0 54px;width:54px;height:54px;border-radius:50%;
+  #qtext{font-size:13.5px;line-height:1.5}
+  #qtext small{display:block;opacity:.6;font-size:12px;margin-top:4px}
+  #compass{flex:0 0 62px;width:62px;height:62px;border-radius:50%;
     background:rgba(13,27,30,.35);border:1px solid rgba(242,237,226,.28);
     position:relative;display:grid;place-items:center}
   #compass::before{content:'';position:absolute;top:3px;left:50%;width:2px;height:6px;
     margin-left:-1px;border-radius:1px;background:rgba(242,237,226,.5)}
-  #needle{width:40px;height:40px;transition:transform .1s linear;
+  #needle{width:46px;height:46px;transition:transform .1s linear;
     filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
   #needle path{fill:var(--moss);stroke:rgba(13,27,30,.6);stroke-width:1.6;stroke-linejoin:round}
   #needle.near path{fill:#ffd66b}
   #needle.near{animation:pulse 1s ease-in-out infinite}
   @keyframes pulse{50%{filter:drop-shadow(0 0 7px rgba(255,214,107,.85))}}
-  #dist{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);
-    font-size:10px;opacity:.7;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  #dist{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);
+    font-size:13.5px;font-weight:600;white-space:nowrap;padding:3px 10px;border-radius:8px;
+    background:rgba(13,27,30,.55);border:1px solid rgba(242,237,226,.16);opacity:.95}
   #dlg{position:absolute;left:50%;bottom:0;transform:translate(-50%,110%);
     width:min(620px,92vw);margin-bottom:26px;padding:20px 22px;border-radius:18px;
     background:rgba(13,27,30,.84);border:1px solid rgba(242,237,226,.18);
@@ -86,12 +129,44 @@
 </head>
 <body>
 <div id="app">
-  <div class="hud">
-    <div><b>WASD</b> рух · <b>Shift</b> біг · <b>Space</b> стрибок · <b>E</b> дія</div>
-    <div><b>Миша</b> — камера · <b>T</b> джойстик · <b>F</b> екран · <b>R</b> спочатку</div>
+  <div id="tools">
+    <button id="gear" title="Налаштування" aria-label="Налаштування">⚙</button>
+    <button id="mprev" title="Попередня" aria-label="Попередня">⏮</button>
+    <button id="snd" title="Грати / пауза (M)" aria-label="Музика">
+      <span class="eq"><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+    <button id="mnext" title="Наступна" aria-label="Наступна">⏭</button>
+    <div id="track">—</div>
   </div>
-  <div id="stats">—</div>
   <button id="fs" title="На весь екран (F)" aria-label="На весь екран">⛶</button>
+  <canvas id="mm" width="140" height="140"></canvas>
+  <div id="stats">—</div>
+
+  <div id="setup">
+    <div class="panel">
+      <h2>КЕРУВАННЯ</h2>
+      <dl>
+        <dt>WASD</dt><dd>рух</dd>
+        <dt>Shift</dt><dd>біг</dd>
+        <dt>Space</dt><dd>стрибок</dd>
+        <dt>E</dt><dd>поговорити</dd>
+        <dt>Миша</dt><dd>тягни — камера, колесо — зум</dd>
+        <dt>M</dt><dd>музика: грати / пауза</dd>
+        <dt>[ ]</dt><dd>попередня / наступна мелодія</dd>
+        <dt>T</dt><dd>екранний джойстик</dd>
+        <dt>F</dt><dd>на весь екран</dd>
+      </dl>
+      <div class="row">
+        <button data-act="music">МУЗИКА</button>
+        <button data-act="stick">ДЖОЙСТИК</button>
+        <button data-act="fs">ВЕСЬ ЕКРАН</button>
+        <button data-act="reset">ПОЧАТИ СПОЧАТКУ</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button data-act="close">ЗАКРИТИ</button>
+      </div>
+    </div>
+  </div>
   <div id="quest">
     <div id="compass">
       <svg id="needle" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L30 32 L20 25.5 L10 32 Z"/></svg>
@@ -497,13 +572,26 @@ const windowTex = (function(){
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 })();
-function makeLabel(text, size){
-  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+function makeLabel(text, size, opts){
+  opts = opts || {};
+  const big = (size || 7) > 20;
+  const c = document.createElement('canvas');
+  c.width = big ? 512 : 256; c.height = big ? 128 : 64;     // завжди 4:1
   const g = c.getContext('2d');
-  g.fillStyle = 'rgba(13,27,30,.72)'; g.fillRect(0, 12, 256, 40);
-  g.font = 'bold 24px ui-monospace, Menlo, monospace';
-  g.fillStyle = '#f2ede2'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(text, 128, 33);
+  const fs = big ? 58 : 24;
+  if (opts.plate !== false){
+    g.fillStyle = 'rgba(13,27,30,.72)';
+    g.fillRect(0, c.height*.19, c.width, c.height*.62);
+  }
+  g.font = 'bold ' + fs + 'px ui-monospace, Menlo, monospace';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (opts.plate === false){                                 // обвід замість підкладки
+    g.lineWidth = fs * .17; g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(13,27,30,.8)';
+    g.strokeText(text, c.width/2, c.height/2);
+  }
+  g.fillStyle = opts.color || '#f2ede2';
+  g.fillText(text, c.width/2, c.height/2);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({
     map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
   spr.scale.set(size || 7, (size||7)/4, 1);
@@ -612,7 +700,10 @@ function buildTown(index){
     towers.castShadow = towers.receiveShadow = true;
     group.add(towers);
   }
-  const sign = makeLabel(def.name, 36);                     // вдвічі більша вивіска
+  const sign = makeLabel(def.name, 43, {                    // ще на 20% більша
+    plate: false,                                           // без підкладки
+    color: '#' + st.tower.toString(16).padStart(6, '0')     // у колір головної вежі
+  });
   if (landmark) sign.position.set(landmark.x, landmark.h + 11, landmark.z);
   else sign.position.y = 20;
   group.add(sign);
@@ -889,6 +980,174 @@ function interactNPC(town, fig){
 }
 refreshQuest();
 
+// ---------- 8.5. МУЗИКА ----------
+// 10 мелодій із суспільного надбання (композитори померли задовго до 1955)
+// формат ноти: [MIDI-номер або null для паузи, тривалість у восьмих]
+const TRACKS = [
+  { name:'До Елізи \u2014 Бетховен', bpm:104,
+    mel:[[76,1],[75,1],[76,1],[75,1],[76,1],[71,1],[74,1],[72,1],[69,2],[null,1],
+         [60,1],[64,1],[69,1],[71,2],[null,1],[64,1],[68,1],[71,1],[72,2],[null,1],
+         [64,1],[76,1],[75,1],[76,1],[75,1],[76,1],[71,1],[74,1],[72,1],[69,3],[null,1]],
+    bass:[[45,8],[40,8],[45,8],[40,8]] },
+
+  { name:'Ода до радості \u2014 Бетховен', bpm:118,
+    mel:[[64,2],[64,2],[65,2],[67,2],[67,2],[65,2],[64,2],[62,2],
+         [60,2],[60,2],[62,2],[64,2],[64,3],[62,1],[62,4],
+         [64,2],[64,2],[65,2],[67,2],[67,2],[65,2],[64,2],[62,2],
+         [60,2],[60,2],[62,2],[64,2],[62,3],[60,1],[60,4]],
+    bass:[[48,4],[43,4],[48,4],[43,4],[48,4],[41,4],[43,4],[48,4]] },
+
+  { name:'Канон ре мажор \u2014 Пахельбель', bpm:92,
+    mel:[[78,4],[76,4],[74,4],[73,4],[71,4],[69,4],[71,4],[73,4],
+         [74,4],[78,4],[76,4],[74,4],[73,4],[76,4],[74,4],[73,4]],
+    bass:[[50,4],[45,4],[47,4],[42,4],[43,4],[38,4],[43,4],[45,4]] },
+
+  { name:'Мала нічна музика \u2014 Моцарт', bpm:132,
+    mel:[[67,2],[62,2],[67,1],[62,1],[67,1],[62,1],[67,1],[71,1],[74,2],[null,2],
+         [74,2],[69,2],[66,1],[69,1],[74,1],[69,1],[74,2],[null,2]],
+    bass:[[43,4],[43,4],[38,4],[38,4]] },
+
+  { name:'Гімнопедія №1 \u2014 Саті', bpm:66,
+    mel:[[78,4],[76,4],[74,4],[73,6],[71,2],[74,4],[76,4],[73,8],
+         [76,4],[78,4],[81,4],[80,6],[78,2],[76,4],[74,8]],
+    bass:[[38,6],[45,6],[43,6],[47,6]] },
+
+  { name:'Greensleeves \u2014 народна', bpm:100,
+    mel:[[69,2],[72,3],[74,1],[76,3],[77,1],[76,2],[74,3],[71,1],
+         [67,2],[69,3],[71,1],[72,3],[69,1],[69,2],[68,3],[69,1],
+         [71,2],[68,2],[64,4],[null,2]],
+    bass:[[45,6],[43,6],[45,6],[40,6]] },
+
+  { name:'Щедрик \u2014 Леонтович', bpm:150,
+    mel:[[71,1],[70,1],[71,1],[67,1],[71,1],[70,1],[71,1],[67,1],
+         [71,1],[70,1],[71,1],[67,1],[71,1],[70,1],[71,1],[67,1],
+         [69,1],[68,1],[69,1],[65,1],[69,1],[68,1],[69,1],[65,1]],
+    bass:[[43,4],[41,4],[40,4],[41,4],[38,4],[41,4]] },
+
+  { name:'Прелюдія до мажор \u2014 Бах', bpm:88,
+    mel:[[60,1],[64,1],[67,1],[72,1],[76,1],[67,1],[72,1],[76,1],
+         [60,1],[62,1],[69,1],[74,1],[77,1],[69,1],[74,1],[77,1],
+         [59,1],[62,1],[67,1],[74,1],[77,1],[67,1],[74,1],[77,1],
+         [60,1],[64,1],[67,1],[72,1],[76,1],[67,1],[72,1],[76,1]],
+    bass:[[36,8],[36,8],[35,8],[36,8]] },
+
+  { name:'У печері гірського короля \u2014 Ґріґ', bpm:128,
+    mel:[[59,1],[61,1],[62,1],[64,1],[62,1],[61,1],[59,2],
+         [62,1],[57,1],[62,1],[59,2],[null,1],
+         [59,1],[61,1],[62,1],[64,1],[62,1],[61,1],[59,2],
+         [66,1],[64,1],[62,1],[59,2],[null,1]],
+    bass:[[47,4],[47,4],[45,4],[47,4]] },
+
+  { name:'Місячна соната \u2014 Бетховен', bpm:60,
+    mel:[[61,1],[64,1],[68,1],[61,1],[64,1],[68,1],
+         [61,1],[64,1],[69,1],[61,1],[64,1],[69,1],
+         [62,1],[66,1],[68,1],[62,1],[66,1],[68,1],
+         [61,1],[64,1],[68,1],[61,1],[64,1],[68,1]],
+    bass:[[37,6],[37,6],[38,6],[37,6]] }
+];
+
+// примітивний піано-секвенсер на WebAudio
+const MUSIC = (function(){
+  let ctx = null, master = null, timer = null, on = false, idx = 0;
+  const voices = [{ key:'mel', i:0, t:0 }, { key:'bass', i:0, t:0 }];
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+
+  function tone(freq, t, dur, type, vol){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + .01);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + .05);
+  }
+  // «піаніно»: трикутник + тиха октава зверху, швидка атака, довгий спад
+  function piano(freq, t, dur, vol){
+    tone(freq, t, dur, 'triangle', vol);
+    tone(freq * 2, t, dur * .5, 'sine', vol * .35);
+  }
+  function schedule(){
+    const tr = TRACKS[idx], SP = 60 / tr.bpm / 2;
+    for (const v of voices){
+      const arr = tr[v.key];
+      while (v.t < ctx.currentTime + .4){
+        const step = arr[v.i % arr.length];
+        const n = step[0], d = step[1];
+        if (n !== null){
+          if (v.key === 'mel') piano(hz(n), v.t, Math.min(d * SP * 1.7, 2.2), .13);
+          else {
+            tone(hz(n - 12), v.t, d * SP * .95, 'triangle', .22);
+            tone(hz(n - 5),  v.t, d * SP * .9,  'sine', .05);
+          }
+        }
+        v.t += d * SP; v.i++;
+      }
+    }
+  }
+  function reset(){
+    const t0 = ctx.currentTime + .1;
+    for (const v of voices){ v.i = 0; v.t = t0; }
+  }
+  function start(){
+    if (!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = .5;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 3200;
+      master.connect(lp); lp.connect(ctx.destination);
+    }
+    ctx.resume(); reset();
+    on = true;
+    clearInterval(timer); timer = setInterval(schedule, 60);
+    return true;
+  }
+  function stop(){ on = false; clearInterval(timer); }
+  return {
+    muted: false,
+    isOn(){ return on; },
+    name(){ return TRACKS[idx].name; },
+    toggle(){ on ? stop() : start(); return on; },
+    step(dir){
+      idx = (idx + dir + TRACKS.length) % TRACKS.length;
+      if (on) reset(); else if (!this.muted) start();
+      return TRACKS[idx].name;
+    },
+    kick(){ if (!on && !this.muted) start(); }
+  };
+})();
+
+const sndBtn = document.getElementById('snd'), trackEl = document.getElementById('track');
+function syncSnd(){
+  sndBtn.classList.toggle('playing', MUSIC.isOn());
+  trackEl.textContent = MUSIC.isOn() ? MUSIC.name() : 'пауза \u00b7 ' + MUSIC.name();
+}
+sndBtn.addEventListener('click', () => { MUSIC.muted = !MUSIC.toggle(); syncSnd(); });
+document.getElementById('mprev').addEventListener('click', () => { MUSIC.step(-1); syncSnd(); });
+document.getElementById('mnext').addEventListener('click', () => { MUSIC.step(1);  syncSnd(); });
+
+const setup = document.getElementById('setup');
+document.getElementById('gear').addEventListener('click', () => setup.classList.add('on'));
+setup.addEventListener('click', e => {
+  if (e.target === setup) setup.classList.remove('on');
+  const act = e.target.dataset && e.target.dataset.act;
+  if (!act) return;
+  if (act === 'music'){ MUSIC.muted = !MUSIC.toggle(); syncSnd(); }
+  if (act === 'stick') document.body.classList.toggle('touch');
+  if (act === 'fs') toggleFS();
+  if (act === 'reset'){ try{ localStorage.removeItem(SAVE_KEY); }catch(err){} location.reload(); }
+  if (act === 'close') setup.classList.remove('on');
+});
+
+// звук дозволено лише після першої дії користувача
+for (const ev of ['pointerdown', 'keydown'])
+  addEventListener(ev, function once(){
+    MUSIC.kick(); syncSnd();
+    removeEventListener(ev, once);
+  });
+syncSnd();
+
 // ---------- 9. КЕРУВАННЯ ----------
 const appEl = document.getElementById('app'), fsBtn = document.getElementById('fs');
 const canFS = !!(appEl.requestFullscreen || appEl.webkitRequestFullscreen);
@@ -914,7 +1173,11 @@ addEventListener('keydown', e => {
   if (e.code === 'Space') e.preventDefault();
   if (e.code === 'KeyT') document.body.classList.toggle('touch');
   if (e.code === 'KeyF') toggleFS();
+  if (e.code === 'KeyM'){ MUSIC.muted = !MUSIC.toggle(); syncSnd(); }
+  if (e.code === 'BracketRight'){ MUSIC.step(1); syncSnd(); }
+  if (e.code === 'BracketLeft'){ MUSIC.step(-1); syncSnd(); }
   if (e.code === 'KeyE' || e.code === 'Enter') doAction();
+  if (e.code === 'Escape') setup.classList.remove('on');
   if (e.code === 'KeyR'){ try{ localStorage.removeItem(SAVE_KEY); }catch(err){} location.reload(); }
 });
 addEventListener('keyup', e => keys[e.code] = false);
@@ -975,6 +1238,88 @@ el.addEventListener('touchmove', e => {
   lastX = t.clientX; lastY = t.clientY;
   e.preventDefault();
 }, { passive: false });
+
+// ---------- 9.5. МІНІ-КАРТА ----------
+const mm = document.getElementById('mm'), mx = mm.getContext('2d');
+const MM_SIZE = 140, MM_R = 66, MM_RANGE = 420;      // піксельний радіус і охоплення в метрах
+const MM_K = MM_R / MM_RANGE;
+const mmCan = document.createElement('canvas'); mmCan.width = mmCan.height = 48;
+const mmCtx = mmCan.getContext('2d');
+let mmAt = new THREE.Vector2(1e9, 1e9), mmTime = -99;
+
+function renderMMTerrain(){
+  const N = 48, step = MM_RANGE * 2 / N;
+  const img = mmCtx.createImageData(N, N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){
+    const x = P.pos.x + (i - N/2 + .5) * step;
+    const z = P.pos.z + (j - N/2 + .5) * step;
+    const h = terrainHeight(x, z);
+    let r, g, b;
+    if      (h < 0)   { r=44;  g=92;  b=116; }
+    else if (h < 1.5) { r=196; g=180; b=142; }
+    else if (h < 12)  { r=98;  g=134; b=72;  }
+    else if (h < 24)  { r=78;  g=112; b=62;  }
+    else if (h < 32)  { r=122; g=114; b=102; }
+    else              { r=226; g=232; b=236; }
+    const o = (j*N + i) * 4;
+    img.data[o] = r; img.data[o+1] = g; img.data[o+2] = b; img.data[o+3] = 255;
+  }
+  mmCtx.putImageData(img, 0, 0);
+  mmAt.set(P.pos.x, P.pos.z);
+}
+
+function mmDot(dx, dz, color, r, ring){
+  const d = Math.hypot(dx, dz);
+  let px = dx * MM_K, pz = dz * MM_K;
+  let edge = false;
+  if (d * MM_K > MM_R - 6){                        // за краєм — притискаємо до обода
+    const k = (MM_R - 6) / (d * MM_K);
+    px *= k; pz *= k; edge = true;
+  }
+  const cx = MM_SIZE/2 + px, cy = MM_SIZE/2 + pz;
+  mx.beginPath(); mx.arc(cx, cy, edge ? r*.7 : r, 0, 6.2832);
+  mx.fillStyle = color; mx.fill();
+  if (ring && !edge){
+    mx.beginPath(); mx.arc(cx, cy, r + 3, 0, 6.2832);
+    mx.strokeStyle = color; mx.lineWidth = 1.2; mx.stroke();
+  }
+}
+
+function drawMinimap(focus){
+  if (clock.elapsedTime - mmTime > 1.2 || mmAt.distanceTo(new THREE.Vector2(P.pos.x, P.pos.z)) > 40){
+    renderMMTerrain(); mmTime = clock.elapsedTime;
+  }
+  mx.clearRect(0, 0, MM_SIZE, MM_SIZE);
+  mx.save();
+  mx.beginPath(); mx.arc(MM_SIZE/2, MM_SIZE/2, MM_R, 0, 6.2832); mx.clip();
+  // ландшафт зі зсувом на пройдену з моменту рендера відстань
+  const ox = (mmAt.x - P.pos.x) * MM_K, oz = (mmAt.y - P.pos.z) * MM_K;
+  mx.drawImage(mmCan, MM_SIZE/2 - MM_R + ox, MM_SIZE/2 - MM_R + oz, MM_R*2, MM_R*2);
+
+  for (const t of towns)                            // міста кольором своєї вежі
+    mmDot(t.pos.x - P.pos.x, t.pos.z - P.pos.z,
+      '#' + t.style.tower.toString(16).padStart(6, '0'), 4, true);
+  for (const it of items)                           // предмети
+    mmDot(it.mesh.position.x - P.pos.x, it.mesh.position.z - P.pos.z, '#ffe27a', 2.5);
+  if (focus)                                        // поточна ціль
+    mmDot(focus.target.x - P.pos.x, focus.target.z - P.pos.z, '#ffd66b', 3.5, true);
+  mx.restore();
+
+  // гравець у центрі: трикутник за напрямком погляду
+  const dx = Math.sin(P.yaw), dz = Math.cos(P.yaw);
+  const c = MM_SIZE/2;
+  mx.beginPath();
+  mx.moveTo(c + dx*8, c + dz*8);
+  mx.lineTo(c - dx*5 - dz*4.5, c - dz*5 + dx*4.5);
+  mx.lineTo(c - dx*5 + dz*4.5, c - dz*5 - dx*4.5);
+  mx.closePath();
+  mx.fillStyle = '#f2ede2'; mx.fill();
+  mx.strokeStyle = 'rgba(13,27,30,.8)'; mx.lineWidth = 1.2; mx.stroke();
+
+  mx.font = 'bold 9px ui-monospace, monospace';
+  mx.fillStyle = 'rgba(242,237,226,.55)'; mx.textAlign = 'center';
+  mx.fillText('\u041F\u043D', MM_SIZE/2, 13);      // Пн
+}
 
 // ---------- 10. ЦИКЛ ----------
 const clock = new THREE.Clock();
@@ -1117,8 +1462,10 @@ function tick(){
     if (c.position.z - P.pos.z >  430) c.position.z -= 860;
     if (c.position.z - P.pos.z < -430) c.position.z += 860;
   }
-  // компас
   const f = focusQuest();
+  drawMinimap(f);
+
+  // компас
   if (f){
     tmp.subVectors(f.target, P.pos);
     const ang = Math.atan2(tmp.dot(right), tmp.dot(fwd));
